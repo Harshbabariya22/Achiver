@@ -1,130 +1,151 @@
 package com.example.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 // ============================================================
-// ACHIEVER — 60/20/10 EXPRESSIVE & PREMIUM COLOR SYSTEM
-// Colorful, premium, optimistic, creative, intelligent, and warm.
-// ZERO GREEN BRANDING.
+// ACHIEVER — ULTRA-MODERN HIGH-CONTRAST PALETTE
+// Crafted for razor-sharp readability, tactile depth, and
+// flawless symmetry between Light Mode and Dark Mode.
 // ============================================================
 
 // ------------------------------------------------------------
-// 60% FOUNDATION (Warm Neutrals)
+// 60% FOUNDATION (Porcelain Slate & Obsidian Midnight)
 // ------------------------------------------------------------
 
-// Light Mode Neutrals
-val FoundationLightBackground = Color(0xFFFAF8F4)
+// Light Mode Foundations
+val FoundationLightBackground = Color(0xFFF8FAFC)
 val FoundationLightSurface = Color(0xFFFFFFFF)
-val FoundationLightSoftSurface = Color(0xFFF3F0EB)
-val FoundationLightSubtleSurface = Color(0xFFECE9E4)
-val FoundationLightBorder = Color(0xFFE4E0D9)
-val FoundationLightTextPrimary = Color(0xFF24222A)
-val FoundationLightTextSecondary = Color(0xFF6F6B73)
-val FoundationLightTextMuted = Color(0xFF9A969D)
+val FoundationLightSoftSurface = Color(0xFFF1F5F9)
+val FoundationLightSubtleSurface = Color(0xFFE2E8F0)
+val FoundationLightBorder = Color(0xFFE2E8F0)
+val FoundationLightTextPrimary = Color(0xFF0F172A)
+val FoundationLightTextSecondary = Color(0xFF475569)
+val FoundationLightTextMuted = Color(0xFF94A3B8)
 
-// Dark Mode Neutrals
-val FoundationDarkBackground = Color(0xFF111014)
-val FoundationDarkSurface = Color(0xFF18171C)
-val FoundationDarkSecondarySurface = Color(0xFF211F25)
-val FoundationDarkElevatedSurface = Color(0xFF29262E)
-val FoundationDarkBorder = Color(0xFF34313A)
-val FoundationDarkTextPrimary = Color(0xFFF7F5F2)
-val FoundationDarkTextSecondary = Color(0xFFBDB8C0)
-val FoundationDarkTextMuted = Color(0xFF858089)
-
-// ------------------------------------------------------------
-// 20% MAIN COLOR IDENTITY (Coral, Blue, Lavender)
-// ------------------------------------------------------------
-
-// CORAL (Goals, Reviews, Key Milestones)
-val CoralPrimary = Color(0xFFF0645A)
-val CoralLight = Color(0xFFFF7F73)
-val CoralSoft = Color(0xFFFFF1EE)
-val CoralDarkContainer = Color(0xFF381F1E)
-val CoralOnDarkContainer = Color(0xFFFFD9D6)
-
-// BLUE (Tasks, Focus, Actions, Core Navigation)
-val BluePrimary = Color(0xFF4A91E8)
-val BlueLight = Color(0xFF72AEF5)
-val BlueSoft = Color(0xFFEFF7FF)
-val BlueDarkContainer = Color(0xFF1A283D)
-val BlueOnDarkContainer = Color(0xFFD4E7FF)
-
-// LAVENDER (Skills, Learning, Insights, AI Coach)
-val LavenderPrimary = Color(0xFF9075D1)
-val LavenderLight = Color(0xFFAA92E5)
-val LavenderSoft = Color(0xFFF7F3FF)
-val LavenderDarkContainer = Color(0xFF292038)
-val LavenderOnDarkContainer = Color(0xFFEADBFF)
+// Dark Mode Foundations (Deep Obsidian Slate)
+val FoundationDarkBackground = Color(0xFF090D16)
+val FoundationDarkSurface = Color(0xFF111827)
+val FoundationDarkSecondarySurface = Color(0xFF1E293B)
+val FoundationDarkElevatedSurface = Color(0xFF243248)
+val FoundationDarkBorder = Color(0xFF334155)
+val FoundationDarkTextPrimary = Color(0xFFF8FAFC)
+val FoundationDarkTextSecondary = Color(0xFF94A3B8)
+val FoundationDarkTextMuted = Color(0xFF64748B)
 
 // ------------------------------------------------------------
-// 10% ACCENT COLORS (Peach, Gold, Aqua)
+// 20% MAIN COLOR IDENTITY (Electric Neo-Indigo, Oceanic Cyan, Radiant Iris)
 // ------------------------------------------------------------
 
-// PEACH (Habits, Streaks, Daily Routine)
-val PeachPrimary = Color(0xFFF5A06F)
-val PeachSoft = Color(0xFFFFF0E5)
-val PeachDarkContainer = Color(0xFF37231A)
-val PeachOnDarkContainer = Color(0xFFFFE0D0)
+// ELECTRIC NEO-INDIGO (Primary Brand, Tasks, Action, Focus)
+val IndigoPrimary = Color(0xFF4F46E5)
+val IndigoLight = Color(0xFF6366F1)
+val IndigoSoft = Color(0xFFEEF2FF)
+val IndigoDarkContainer = Color(0xFF1E1B4B)
+val IndigoOnDarkContainer = Color(0xFFE0E7FF)
 
-// GOLD (Achievements, Badges, Celebrations, Highlights)
-val GoldPrimary = Color(0xFFF4C84A)
-val GoldSoft = Color(0xFFFFF7D9)
-val GoldDarkContainer = Color(0xFF362C14)
-val GoldOnDarkContainer = Color(0xFFFFEFA8)
+// OCEANIC CYAN (Secondary Brand, Calendar, Timelines, Planning)
+val CyanPrimary = Color(0xFF0EA5E9)
+val CyanLight = Color(0xFF38BDF8)
+val CyanSoft = Color(0xFFE0F2FE)
+val CyanDarkContainer = Color(0xFF0C4A6E)
+val CyanOnDarkContainer = Color(0xFFE0F2FE)
 
-// AQUA (Calendar, Resources, Timelines, Planning)
-val AquaPrimary = Color(0xFF54C8C2)
-val AquaSoft = Color(0xFFE5F8F7)
-val AquaDarkContainer = Color(0xFF142C2A)
-val AquaOnDarkContainer = Color(0xFFD0F4F2)
+// RADIANT IRIS & LAVENDER (Skills, AI Coach, Deep Insights)
+val IrisPrimary = Color(0xFF8B5CF6)
+val IrisLight = Color(0xFFA78BFA)
+val IrisSoft = Color(0xFFF3E8FF)
+val IrisDarkContainer = Color(0xFF2E1065)
+val IrisOnDarkContainer = Color(0xFFEDE9FE)
+
+// ------------------------------------------------------------
+// 10% ACCENT COLORS (Sunset Coral, Sunrise Gold, Emerald Mint)
+// ------------------------------------------------------------
+
+// SUNSET CORAL / ROSE (Goals, Reviews, Critical Deadlines)
+val CoralPrimary = Color(0xFFF43F5E)
+val CoralLight = Color(0xFFFB7185)
+val CoralSoft = Color(0xFFFFF1F2)
+val CoralDarkContainer = Color(0xFF4C0519)
+val CoralOnDarkContainer = Color(0xFFFFE4E6)
+
+// SUNRISE AMBER & GOLD (Badges, Streaks, Achievements, XP)
+val GoldPrimary = Color(0xFFF59E0B)
+val GoldLight = Color(0xFFFBBF24)
+val GoldSoft = Color(0xFFFEF3C7)
+val GoldDarkContainer = Color(0xFF451A03)
+val GoldOnDarkContainer = Color(0xFFFEF9C3)
+
+// PEACH FLAME (Habits, Routines, Cadence)
+val PeachPrimary = Color(0xFFFB923C)
+val PeachLight = Color(0xFFFDBA74)
+val PeachSoft = Color(0xFFFFF7ED)
+val PeachDarkContainer = Color(0xFF431407)
+val PeachOnDarkContainer = Color(0xFFFFEDD5)
+
+// EMERALD MINT (Completed Tasks, Growth, Active Flow)
+val EmeraldPrimary = Color(0xFF10B981)
+val EmeraldLight = Color(0xFF34D399)
+val EmeraldSoft = Color(0xFFECFDF5)
+val EmeraldDarkContainer = Color(0xFF064E3B)
+val EmeraldOnDarkContainer = Color(0xFFD1FAE5)
 
 // ------------------------------------------------------------
 // SEMANTIC FEATURE MAPPINGS
 // ------------------------------------------------------------
 val ColorGoals = CoralPrimary
-val ColorTasks = BluePrimary
-val ColorSkills = LavenderPrimary
+val ColorTasks = IndigoPrimary
+val ColorSkills = IrisPrimary
 val ColorHabits = PeachPrimary
-val ColorCalendar = AquaPrimary
+val ColorCalendar = CyanPrimary
 val ColorAchievements = GoldPrimary
-val ColorFocus = BluePrimary
-val ColorInsights = LavenderPrimary
-val ColorAiCoach = LavenderPrimary
+val ColorFocus = IndigoPrimary
+val ColorInsights = IrisPrimary
+val ColorAiCoach = IrisPrimary
 val ColorReviews = CoralPrimary
-val ColorResources = AquaPrimary
+val ColorResources = CyanPrimary
 
-// Category Badges (Expressive Palette - Zero Green)
-val CategoryCareer = BluePrimary
-val CategoryEducation = LavenderPrimary
+// Category Badges (Modern Expressive Palette)
+val CategoryCareer = IndigoPrimary
+val CategoryEducation = IrisPrimary
 val CategoryHealth = CoralPrimary
-val CategoryFinance = AquaPrimary
+val CategoryFinance = EmeraldPrimary
 val CategoryBusiness = PeachPrimary
-val CategoryPersonal = LavenderPrimary
+val CategoryPersonal = IrisLight
 val CategoryRelationships = CoralLight
-val CategoryTravel = AquaPrimary
+val CategoryTravel = CyanPrimary
 val CategoryCreativity = GoldPrimary
 val CategoryOther = FoundationLightTextSecondary
 
 // ------------------------------------------------------------
-// COMPATIBILITY ALIASES (ZERO GREEN BRANDING)
-// Maps legacy green and token names to the vibrant Achiever system
+// MODERN GRADIENTS (Ultra-Sleek Accents)
 // ------------------------------------------------------------
-val PrimaryGreen = BluePrimary
-val DarkGreen = Color(0xFF2A72CC)
-val SoftGreen = BlueSoft
-val PaleGreen = BlueSoft
+val GradientIndigo = Brush.horizontalGradient(listOf(IndigoPrimary, IndigoLight))
+val GradientCyan = Brush.horizontalGradient(listOf(CyanPrimary, CyanLight))
+val GradientIris = Brush.horizontalGradient(listOf(IrisPrimary, IrisLight))
+val GradientSunset = Brush.horizontalGradient(listOf(CoralPrimary, PeachPrimary))
+val GradientGold = Brush.horizontalGradient(listOf(GoldPrimary, GoldLight))
+val GradientEmerald = Brush.horizontalGradient(listOf(EmeraldPrimary, EmeraldLight))
+val GradientModernDarkCard = Brush.verticalGradient(listOf(FoundationDarkSecondarySurface, FoundationDarkSurface))
+
+// ------------------------------------------------------------
+// COMPATIBILITY CONSTANTS
+// ------------------------------------------------------------
+val PrimaryGreen = IndigoPrimary
+val DarkGreen = Color(0xFF3730A3)
+val SoftGreen = IndigoSoft
+val PaleGreen = IndigoSoft
 
 val WarmIvory = FoundationLightBackground
 val WarmCream = FoundationLightSoftSurface
 val White = FoundationLightSurface
 
-val SoftSky = AquaSoft
-val SkyBlue = AquaPrimary
+val SoftSky = CyanSoft
+val SkyBlue = CyanPrimary
 val SoftSunrise = GoldSoft
 val SoftYellow = GoldPrimary
 val SoftCoral = CoralPrimary
-val SoftLavender = LavenderSoft
+val SoftLavender = IrisSoft
 
 val PrimaryText = FoundationLightTextPrimary
 val SecondaryText = FoundationLightTextSecondary
@@ -134,21 +155,21 @@ val SoftBorder = FoundationLightBorder
 val SubtleDivider = FoundationLightSubtleSurface
 val CardHighlight = FoundationLightSoftSurface
 
-val SageGreenPrimary = BluePrimary
+val SageGreenPrimary = IndigoPrimary
 val SageGreenHover = DarkGreen
-val SageGreenLight = BlueSoft
+val SageGreenLight = IndigoSoft
 val SageGreenBorder = SoftBorder
 
-val CalmSkyBlue = AquaPrimary
-val CalmSkyBlueLight = AquaSoft
-val CalmSkyBlueBorder = AquaSoft
+val CalmSkyBlue = CyanPrimary
+val CalmSkyBlueLight = CyanSoft
+val CalmSkyBlueBorder = CyanSoft
 
 val SunriseYellow = GoldSoft
 val SunriseYellowLight = GoldPrimary
 val SunriseYellowBorder = GoldSoft
 
-val NaturalSuccess = BluePrimary
-val NaturalSuccessLight = BlueSoft
+val NaturalSuccess = EmeraldPrimary
+val NaturalSuccessLight = EmeraldSoft
 
 val SoftAmber = GoldSoft
 val SoftAmberLight = GoldPrimary
@@ -166,10 +187,10 @@ val DeepCharcoalText = FoundationLightTextPrimary
 val MutedSlateText = FoundationLightTextSecondary
 val SubtlePebbleText = FoundationLightTextMuted
 
-val PrimaryIndigo = LavenderPrimary
+val PrimaryIndigo = IrisPrimary
 val PrimaryIndigoDark = Color(0xFF6B4FB3)
-val SecondaryBlue = BluePrimary
-val SecondaryBlueDark = Color(0xFF2A72CC)
+val SecondaryBlue = IndigoPrimary
+val SecondaryBlueDark = Color(0xFF3730A3)
 val WarningAmber = GoldPrimary
-val SuccessGreen = BluePrimary
+val SuccessGreen = EmeraldPrimary
 val DangerRed = CoralPrimary

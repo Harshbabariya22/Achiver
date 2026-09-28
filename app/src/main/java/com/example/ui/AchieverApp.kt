@@ -62,7 +62,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.model.GoalType
 import com.example.data.model.SkillEntity
 import com.example.data.model.TaskPriority
@@ -103,13 +107,7 @@ import com.example.ui.screens.reviews.ReviewsScreen
 import com.example.ui.screens.skills.SkillDetailScreen
 import com.example.ui.screens.skills.SkillLabScreen
 import com.example.ui.screens.tasks.TasksScreen
-import com.example.ui.theme.AquaPrimary
-import com.example.ui.theme.BluePrimary
-import com.example.ui.theme.CoralPrimary
 import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.GoldPrimary
-import com.example.ui.theme.LavenderPrimary
-import com.example.ui.theme.PeachPrimary
 import com.example.ui.theme.PrimaryGreen
 
 @Composable
@@ -185,7 +183,7 @@ fun AchieverApp(viewModel: AchieverViewModel) {
             if (currentScreen is AppScreen.Dashboard) {
                 FloatingActionButton(
                     onClick = { viewModel.openQuickAddPicker() },
-                    containerColor = BluePrimary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = androidx.compose.ui.graphics.Color.White,
                     shape = CircleShape,
                     modifier = Modifier
@@ -201,41 +199,46 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                 Box {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp
+                        tonalElevation = 2.dp
                     ) {
                         NavigationBarItem(
                             selected = currentScreen is AppScreen.Dashboard,
                             onClick = { viewModel.navigateTo(AppScreen.Dashboard) },
                             icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                            label = { Text("Home") },
+                            label = { NavItemLabel("Home") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_dashboard")
                         )
                         NavigationBarItem(
                             selected = currentScreen is AppScreen.Tasks,
                             onClick = { viewModel.navigateTo(AppScreen.Tasks) },
                             icon = { Icon(Icons.Default.CheckCircle, contentDescription = "Tasks") },
-                            label = { Text("Tasks") },
+                            label = { NavItemLabel("Tasks") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_tasks")
                         )
                         NavigationBarItem(
                             selected = currentScreen is AppScreen.Goals || currentScreen is AppScreen.GoalDetail,
                             onClick = { viewModel.navigateTo(AppScreen.Goals) },
                             icon = { Icon(Icons.Default.Flag, contentDescription = "Goals") },
-                            label = { Text("Goals") },
+                            label = { NavItemLabel("Goals") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_goals")
                         )
                         NavigationBarItem(
                             selected = currentScreen is AppScreen.Skills || currentScreen is AppScreen.SkillDetail,
                             onClick = { viewModel.navigateTo(AppScreen.Skills) },
                             icon = { Icon(Icons.Default.Psychology, contentDescription = "Skills") },
-                            label = { Text("Skills") },
+                            label = { NavItemLabel("Skills") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_skills")
                         )
                         NavigationBarItem(
                             selected = currentScreen is AppScreen.Resources,
                             onClick = { viewModel.navigateTo(AppScreen.Resources) },
                             icon = { Icon(Icons.Default.Book, contentDescription = "Resources") },
-                            label = { Text("Resources") },
+                            label = { NavItemLabel("Resources") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_resources")
                         )
                         NavigationBarItem(
@@ -245,7 +248,8 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                                     currentScreen is AppScreen.Habits || currentScreen is AppScreen.AiCoach,
                             onClick = { showMoreMenu = true },
                             icon = { Icon(Icons.Default.Menu, contentDescription = "Menu") },
-                            label = { Text("Menu") },
+                            label = { NavItemLabel("Menu") },
+                            alwaysShowLabel = true,
                             modifier = Modifier.testTag("nav_item_menu")
                         )
                     }
@@ -263,91 +267,91 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                                 .align(Alignment.BottomEnd)
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Achiever Coach") },
+                                text = { Text("Achiever Coach", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.AiCoach)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Psychology, contentDescription = null, tint = LavenderPrimary) },
+                                leadingIcon = { Icon(Icons.Default.Psychology, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_aicoach")
                             )
                             DropdownMenuItem(
-                                text = { Text("Habits & Consistency") },
+                                text = { Text("Habits & Consistency", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Habits)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null, tint = PeachPrimary) },
+                                leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_habits")
                             )
                             DropdownMenuItem(
-                                text = { Text("Growth Experiments") },
+                                text = { Text("Growth Experiments", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Experiments)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Science, contentDescription = null, tint = LavenderPrimary) },
+                                leadingIcon = { Icon(Icons.Default.Science, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_experiments")
                             )
                             DropdownMenuItem(
-                                text = { Text("Achievements") },
+                                text = { Text("Achievements", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Achievements)
                                 },
-                                leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = GoldPrimary) },
+                                leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_achievements")
                             )
                             DropdownMenuItem(
-                                text = { Text("Notifications") },
+                                text = { Text("Notifications", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Notifications)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null, tint = BluePrimary) },
+                                leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_notifications")
                             )
                             DropdownMenuItem(
-                                text = { Text("Activity & History") },
+                                text = { Text("Activity & History", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Activity())
                                 },
-                                leadingIcon = { Icon(Icons.Default.History, contentDescription = null, tint = AquaPrimary) },
+                                leadingIcon = { Icon(Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_activity")
                             )
                             DropdownMenuItem(
-                                text = { Text("Calendar") },
+                                text = { Text("Calendar", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Calendar)
                                 },
-                                leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = AquaPrimary) }
+                                leadingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                             )
 
                             DropdownMenuItem(
-                                text = { Text("Insights & Analytics") },
+                                text = { Text("Insights & Analytics", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Insights)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Insights, contentDescription = null, tint = LavenderPrimary) }
+                                leadingIcon = { Icon(Icons.Default.Insights, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                             )
                             DropdownMenuItem(
-                                text = { Text("Daily & Weekly Reviews") },
+                                text = { Text("Daily & Weekly Reviews", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Reviews)
                                 },
-                                leadingIcon = { Icon(Icons.Default.RateReview, contentDescription = null, tint = CoralPrimary) }
+                                leadingIcon = { Icon(Icons.Default.RateReview, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                             )
                             DropdownMenuItem(
-                                text = { Text("Profile & Settings") },
+                                text = { Text("Profile & Settings", color = MaterialTheme.colorScheme.onSurface) },
                                 onClick = {
                                     showMoreMenu = false
                                     viewModel.navigateTo(AppScreen.Profile)
                                 },
-                                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = BluePrimary) }
+                                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
                             )
                         }
                     }
@@ -369,86 +373,86 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                         selected = currentScreen is AppScreen.Dashboard,
                         onClick = { viewModel.navigateTo(AppScreen.Dashboard) },
                         icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home") }
+                        label = { NavItemLabel("Home") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Tasks,
                         onClick = { viewModel.navigateTo(AppScreen.Tasks) },
                         icon = { Icon(Icons.Default.CheckCircle, contentDescription = "Tasks") },
-                        label = { Text("Tasks") }
+                        label = { NavItemLabel("Tasks") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Goals || currentScreen is AppScreen.GoalDetail,
                         onClick = { viewModel.navigateTo(AppScreen.Goals) },
                         icon = { Icon(Icons.Default.Flag, contentDescription = "Goals") },
-                        label = { Text("Goals") }
+                        label = { NavItemLabel("Goals") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Skills || currentScreen is AppScreen.SkillDetail,
                         onClick = { viewModel.navigateTo(AppScreen.Skills) },
                         icon = { Icon(Icons.Default.Psychology, contentDescription = "Skills") },
-                        label = { Text("Skills") }
+                        label = { NavItemLabel("Skills") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Habits || currentScreen is AppScreen.HabitDetail,
                         onClick = { viewModel.navigateTo(AppScreen.Habits) },
                         icon = { Icon(Icons.Default.Repeat, contentDescription = "Habits") },
-                        label = { Text("Habits") }
+                        label = { NavItemLabel("Habits") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.AiCoach,
                         onClick = { viewModel.navigateTo(AppScreen.AiCoach) },
                         icon = { Icon(Icons.Default.Psychology, contentDescription = "Coach") },
-                        label = { Text("Coach") }
+                        label = { NavItemLabel("Coach") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Calendar,
                         onClick = { viewModel.navigateTo(AppScreen.Calendar) },
                         icon = { Icon(Icons.Default.CalendarMonth, contentDescription = "Calendar") },
-                        label = { Text("Calendar") }
+                        label = { NavItemLabel("Calendar") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Activity,
                         onClick = { viewModel.navigateTo(AppScreen.Activity()) },
                         icon = { Icon(Icons.Default.History, contentDescription = "Activity") },
-                        label = { Text("Activity") },
+                        label = { NavItemLabel("Activity") },
                         modifier = Modifier.testTag("rail_item_activity")
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Experiments,
                         onClick = { viewModel.navigateTo(AppScreen.Experiments) },
                         icon = { Icon(Icons.Default.Science, contentDescription = "Experiments") },
-                        label = { Text("Experiments") }
+                        label = { NavItemLabel("Experiments") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Achievements,
                         onClick = { viewModel.navigateTo(AppScreen.Achievements) },
                         icon = { Icon(Icons.Default.EmojiEvents, contentDescription = "Achievements") },
-                        label = { Text("Badges") }
+                        label = { NavItemLabel("Badges") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Resources,
                         onClick = { viewModel.navigateTo(AppScreen.Resources) },
                         icon = { Icon(Icons.Default.Book, contentDescription = "Resources") },
-                        label = { Text("Resources") }
+                        label = { NavItemLabel("Resources") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Insights,
                         onClick = { viewModel.navigateTo(AppScreen.Insights) },
                         icon = { Icon(Icons.Default.Insights, contentDescription = "Insights") },
-                        label = { Text("Insights") }
+                        label = { NavItemLabel("Insights") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Reviews,
                         onClick = { viewModel.navigateTo(AppScreen.Reviews) },
                         icon = { Icon(Icons.Default.RateReview, contentDescription = "Reviews") },
-                        label = { Text("Reviews") }
+                        label = { NavItemLabel("Reviews") }
                     )
                     NavigationRailItem(
                         selected = currentScreen is AppScreen.Profile,
                         onClick = { viewModel.navigateTo(AppScreen.Profile) },
                         icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
-                        label = { Text("Profile") }
+                        label = { NavItemLabel("Profile") }
                     )
                 }
             }
@@ -972,4 +976,20 @@ fun AchieverApp(viewModel: AchieverViewModel) {
             onDismiss = { viewModel.dismissAiDailyPlan() }
         )
     }
+}
+
+@Composable
+private fun NavItemLabel(text: String) {
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.3).sp
+        )
+    )
 }

@@ -599,3 +599,14 @@ fun MindfulTimeManagementDialog(
     )
 }
 
+@Composable
+fun AnimatedStaggeredCard(
+    index: Int = 0,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Box(modifier = modifier) {
+        content()
+    }
+}
+

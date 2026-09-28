@@ -44,22 +44,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
-import com.example.ui.theme.RadiusLarge
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusMedium
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SkyBlue
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.SoftLavender
-import com.example.ui.theme.SoftSky
-import com.example.ui.theme.SoftYellow
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 
 data class QuickAddSelectionOption(
     val title: String,
@@ -82,17 +68,18 @@ fun QuickAddTypeSelectionSheet(
     onSelectHabit: () -> Unit,
     onSelectActivity: () -> Unit
 ) {
+    val colors = AchieverTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = WarmIvory,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = {
             Surface(
                 modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
-                color = SoftBorder,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                 shape = RoundedCornerShape(2.dp)
             ) {
                 Box(modifier = Modifier.size(width = 36.dp, height = 4.dp))
@@ -117,12 +104,12 @@ fun QuickAddTypeSelectionSheet(
                         text = "Quick Add",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = PrimaryText
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Select what to create. You'll jump straight to the section to configure complete details.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SecondaryText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp
                     )
                 }
@@ -131,7 +118,7 @@ fun QuickAddTypeSelectionSheet(
                     onClick = onDismiss,
                     modifier = Modifier.testTag("quick_add_selection_close")
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", tint = SecondaryText)
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -142,8 +129,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Task",
                     description = "Schedule focused action, time, duration & priority",
                     icon = Icons.Default.CheckCircle,
-                    iconBg = PaleGreen,
-                    iconTint = PrimaryGreen,
+                    iconBg = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.primary,
                     tag = "quick_add_type_task",
                     onClick = onSelectTask
                 ),
@@ -151,8 +138,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Goal",
                     description = "Define milestone targets, timeline & long-term vision",
                     icon = Icons.Default.Flag,
-                    iconBg = Color(0xFFFBECE9),
-                    iconTint = SoftCoral,
+                    iconBg = colors.coralContainer,
+                    iconTint = colors.coral,
                     tag = "quick_add_type_goal",
                     onClick = onSelectGoal
                 ),
@@ -160,8 +147,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Skill",
                     description = "Track skill mastery, practice hours & roadmap",
                     icon = Icons.Default.Psychology,
-                    iconBg = SoftLavender,
-                    iconTint = Color(0xFF6B588C),
+                    iconBg = colors.purpleContainer,
+                    iconTint = colors.purple,
                     tag = "quick_add_type_skill",
                     onClick = onSelectSkill
                 ),
@@ -169,8 +156,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Resource",
                     description = "Save learning article, book, video, tool or guide",
                     icon = Icons.Default.Book,
-                    iconBg = SoftSky,
-                    iconTint = SkyBlue,
+                    iconBg = colors.skyContainer,
+                    iconTint = colors.sky,
                     tag = "quick_add_type_resource",
                     onClick = onSelectResource
                 ),
@@ -178,8 +165,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Habit",
                     description = "Build daily rituals, frequency & streak tracking",
                     icon = Icons.Default.Repeat,
-                    iconBg = SoftGreen,
-                    iconTint = DarkGreen,
+                    iconBg = colors.peachContainer,
+                    iconTint = colors.peach,
                     tag = "quick_add_type_habit",
                     onClick = onSelectHabit
                 ),
@@ -187,8 +174,8 @@ fun QuickAddTypeSelectionSheet(
                     title = "Activity Log",
                     description = "Record completed work, energy & reflection notes",
                     icon = Icons.Default.History,
-                    iconBg = SoftYellow,
-                    iconTint = Color(0xFF91661A),
+                    iconBg = colors.goldContainer,
+                    iconTint = colors.gold,
                     tag = "quick_add_type_activity",
                     onClick = onSelectActivity
                 )
@@ -204,8 +191,8 @@ fun QuickAddTypeSelectionSheet(
                             .clickable { item.onClick() }
                             .testTag(item.tag),
                         shape = RoundedCornerShape(RadiusMedium),
-                        colors = CardDefaults.cardColors(containerColor = White),
-                        border = BorderStroke(1.dp, SoftBorder),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
@@ -235,12 +222,12 @@ fun QuickAddTypeSelectionSheet(
                                     text = item.title,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = PrimaryText
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = item.description,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SecondaryText,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     lineHeight = 15.sp
                                 )
                             }
@@ -248,7 +235,7 @@ fun QuickAddTypeSelectionSheet(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = null,
-                                tint = SecondaryText.copy(alpha = 0.6f),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }

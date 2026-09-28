@@ -16,16 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -69,21 +66,10 @@ import com.example.ui.components.CategoryBadge
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.SoftCard
 import com.example.ui.components.TodayFocusCard
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
 import com.example.ui.theme.RadiusMedium
 import com.example.ui.theme.RadiusSmall
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.SoftYellow
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -117,6 +103,7 @@ fun DashboardScreen(
     onOpenAiCoach: (String?) -> Unit = {},
     onOpenNotifications: () -> Unit = {}
 ) {
+    val colors = AchieverTheme.colors
     var showAiCoachSheet by remember { mutableStateOf(false) }
 
     val displayDate = remember {
@@ -136,16 +123,16 @@ fun DashboardScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WarmIvory)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("dashboard_screen"),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // 1. TOP HEADER (Avatar + "Good morning, Alex 👋" + Date + Bell)
+            // 1. TOP HEADER (Avatar + Greeting + Date + Action Buttons)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -159,15 +146,15 @@ fun DashboardScreen(
                         // User Avatar
                         Surface(
                             shape = CircleShape,
-                            color = SoftGreen,
-                            modifier = Modifier.size(44.dp)
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(46.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     text = (user?.name?.firstOrNull() ?: 'A').toString(),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp,
-                                    color = DarkGreen
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -176,32 +163,31 @@ fun DashboardScreen(
                             Text(
                                 text = "Good morning,",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "${user?.name?.substringBefore(" ") ?: "Alex"} 👋",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = displayDate,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
-                    // Action buttons: AI Coach button + Notifications bell with unread dot
+                    // Action buttons: AI Coach button + Notifications bell with indicator
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // AI Coach Button beside notification icon
                         Surface(
                             shape = CircleShape,
-                            color = PaleGreen,
-                            border = BorderStroke(1.dp, SoftGreen),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
@@ -212,13 +198,12 @@ fun DashboardScreen(
                                 Icon(
                                     imageVector = Icons.Default.AutoAwesome,
                                     contentDescription = "Achiever AI Coach",
-                                    tint = PrimaryGreen,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
 
-                        // Bell icon with subtle unread dot
                         Box {
                             IconButton(
                                 onClick = onOpenNotifications,
@@ -227,14 +212,14 @@ fun DashboardScreen(
                                 Icon(
                                     imageVector = Icons.Default.Notifications,
                                     contentDescription = "Notifications",
-                                    tint = PrimaryText
+                                    tint = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             Box(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(SoftCoral)
+                                    .background(colors.coral)
                                     .align(Alignment.TopEnd)
                             )
                         }
@@ -242,18 +227,14 @@ fun DashboardScreen(
                 }
             }
 
-            // 2. DAILY MOMENTUM & OVERVIEW CARD (Replaces direct bulky AI card)
+            // 2. DAILY MOMENTUM & OVERVIEW CARD
             item {
-                Card(
+                SoftCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("dashboard_daily_overview_card"),
-                    shape = RoundedCornerShape(RadiusLarge),
-                    colors = CardDefaults.cardColors(containerColor = White),
-                    border = BorderStroke(1.dp, SoftBorder),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        .testTag("dashboard_daily_overview_card")
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -261,15 +242,15 @@ fun DashboardScreen(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = PaleGreen,
-                                    modifier = Modifier.size(30.dp)
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.size(34.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text("⚡", fontSize = 15.sp)
+                                        Text("⚡", fontSize = 16.sp)
                                     }
                                 }
                                 Column {
@@ -277,32 +258,35 @@ fun DashboardScreen(
                                         text = "Today's Momentum",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = PrimaryText
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = "${metrics.todayCompletedCount} of ${metrics.todayTotalCount.coerceAtLeast(todayTasks.size)} tasks completed",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SecondaryText
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
 
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = PaleGreen
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = "${metrics.todayCompletionRate}%",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = PrimaryGreen,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
-                        AchieverProgressBar(progress = metrics.todayCompletionRate)
+                        Spacer(modifier = Modifier.height(14.dp))
+                        AchieverProgressBar(
+                            progress = metrics.todayCompletionRate,
+                            activeColor = MaterialTheme.colorScheme.primary
+                        )
 
                         Spacer(modifier = Modifier.height(14.dp))
 
@@ -324,7 +308,7 @@ fun DashboardScreen(
                                         text = "${metrics.currentStreak}d Streak",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = PrimaryText
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
 
@@ -337,16 +321,16 @@ fun DashboardScreen(
                                         text = "${goals.size} Active Goals",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = PrimaryText
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
 
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = PaleGreen.copy(alpha = 0.6f),
+                                shape = RoundedCornerShape(RadiusSmall),
+                                color = MaterialTheme.colorScheme.primaryContainer,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { showAiCoachSheet = true }
                             ) {
                                 Row(
@@ -357,14 +341,14 @@ fun DashboardScreen(
                                     Icon(
                                         Icons.Default.AutoAwesome,
                                         contentDescription = null,
-                                        tint = PrimaryGreen,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
                                         text = "AI Coach",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = DarkGreen
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
@@ -373,7 +357,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 3. TODAY'S FOCUS CARD (Screen 3 in mockup)
+            // 3. TODAY'S FOCUS CARD
             if (focusTask != null) {
                 item {
                     TodayFocusCard(
@@ -392,7 +376,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 4. TODAY'S TASKS CHECKLIST (3 of 5 completed, 60% pill)
+            // 4. TODAY'S TASKS CHECKLIST
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -404,7 +388,7 @@ fun DashboardScreen(
                             text = "Today",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Row(
@@ -414,17 +398,17 @@ fun DashboardScreen(
                             Text(
                                 text = "${metrics.todayCompletedCount} of ${metrics.todayTotalCount.coerceAtLeast(todayTasks.size)} completed",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = PaleGreen
+                                color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = "${metrics.todayCompletionRate}%",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = PrimaryGreen,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
@@ -442,8 +426,9 @@ fun DashboardScreen(
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             todayTasks.forEach { task ->
+                                val isDone = task.status == TaskStatus.COMPLETED.name
                                 SoftCard(
-                                    onClick = { onToggleTask(task, task.status != TaskStatus.COMPLETED.name) }
+                                    onClick = { onToggleTask(task, !isDone) }
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -452,11 +437,11 @@ fun DashboardScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Checkbox(
-                                            checked = task.status == TaskStatus.COMPLETED.name,
+                                            checked = isDone,
                                             onCheckedChange = { onToggleTask(task, it) },
                                             colors = CheckboxDefaults.colors(
-                                                checkedColor = PrimaryGreen,
-                                                uncheckedColor = SecondaryText
+                                                checkedColor = MaterialTheme.colorScheme.primary,
+                                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         )
                                         Spacer(modifier = Modifier.width(10.dp))
@@ -465,8 +450,8 @@ fun DashboardScreen(
                                                 text = task.title,
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.Medium,
-                                                color = if (task.status == TaskStatus.COMPLETED.name) SecondaryText else PrimaryText,
-                                                textDecoration = if (task.status == TaskStatus.COMPLETED.name) TextDecoration.LineThrough else TextDecoration.None
+                                                color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                                textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
                                             )
                                             Row(
                                                 modifier = Modifier.padding(top = 2.dp),
@@ -479,7 +464,7 @@ fun DashboardScreen(
                                                 Text(
                                                     text = "⏱ ${task.estimatedDurationMinutes} min",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = SecondaryText
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         }
@@ -491,7 +476,7 @@ fun DashboardScreen(
                 }
             }
 
-            // YOUR RECENT ACTIVITY (Feature requirement)
+            // 5. RECENT ACTIVITY
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -503,7 +488,7 @@ fun DashboardScreen(
                             Icon(
                                 Icons.Default.History,
                                 contentDescription = null,
-                                tint = PrimaryGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -511,16 +496,17 @@ fun DashboardScreen(
                                 text = "Your recent activity",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
                         Text(
                             text = "View Full Activity →",
                             style = MaterialTheme.typography.labelSmall,
-                            color = PrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
+                                .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable { onNavigateToActivity() }
                                 .testTag("button_view_full_activity")
                         )
@@ -538,13 +524,13 @@ fun DashboardScreen(
                                 Text(
                                     text = "Start exploring your chronological timeline",
                                     fontSize = 13.sp,
-                                    color = SecondaryText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = "Open Activity",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = PrimaryGreen
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -564,10 +550,10 @@ fun DashboardScreen(
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             val (symbol, symBg, symColor) = when (act.status) {
-                                                "COMPLETED" -> Triple("✓", PaleGreen, PrimaryGreen)
-                                                "SKIPPED" -> Triple("✕", Color(0xFFFBECE9), SoftCoral)
-                                                "RESCHEDULED" -> Triple("⟳", SoftYellow, Color(0xFFB07D3E))
-                                                else -> Triple("•", WarmCream, SecondaryText)
+                                                "COMPLETED" -> Triple("✓", colors.emeraldContainer, colors.emerald)
+                                                "SKIPPED" -> Triple("✕", colors.coralContainer, colors.coral)
+                                                "RESCHEDULED" -> Triple("⟳", colors.goldContainer, colors.gold)
+                                                else -> Triple("•", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                             Surface(
                                                 shape = CircleShape,
@@ -584,14 +570,14 @@ fun DashboardScreen(
                                                     text = act.title,
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = PrimaryText,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                                 Text(
                                                     text = "${act.date} • ${if (act.duration > 0) "${act.duration} min" else act.status}",
                                                     fontSize = 11.sp,
-                                                    color = SecondaryText
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         }
@@ -599,7 +585,7 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.ChevronRight,
                                             contentDescription = null,
-                                            tint = SecondaryText,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -610,7 +596,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 5. ACTIVE GOALS (Screen 3 in mockup)
+            // 6. ACTIVE GOALS
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -622,14 +608,16 @@ fun DashboardScreen(
                             text = "Active Goals",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "View All",
                             style = MaterialTheme.typography.labelSmall,
-                            color = PrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { onNavigateToGoals() }
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(RadiusSmall))
+                                .clickable { onNavigateToGoals() }
                         )
                     }
 
@@ -659,7 +647,7 @@ fun DashboardScreen(
                                             ) {
                                                 Surface(
                                                     shape = CircleShape,
-                                                    color = Color(0xFFFBECE9),
+                                                    color = colors.coralContainer,
                                                     modifier = Modifier.size(34.dp)
                                                 ) {
                                                     Box(contentAlignment = Alignment.Center) {
@@ -671,12 +659,12 @@ fun DashboardScreen(
                                                         text = goal.title,
                                                         style = MaterialTheme.typography.titleMedium,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = PrimaryText
+                                                        color = MaterialTheme.colorScheme.onSurface
                                                     )
                                                     Text(
                                                         text = "${goal.progress}% complete",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = SecondaryText
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
                                             }
@@ -684,13 +672,13 @@ fun DashboardScreen(
                                             Icon(
                                                 imageVector = Icons.Default.ChevronRight,
                                                 contentDescription = "Details",
-                                                tint = SecondaryText,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
 
                                         Spacer(modifier = Modifier.height(10.dp))
-                                        AchieverProgressBar(progress = goal.progress)
+                                        AchieverProgressBar(progress = goal.progress, activeColor = colors.coral)
                                     }
                                 }
                             }
@@ -699,31 +687,28 @@ fun DashboardScreen(
                 }
             }
 
-            // 6. ONE INSIGHT (Screen 3 in mockup)
+            // 7. ONE INSIGHT CARD
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(RadiusLarge),
-                    colors = CardDefaults.cardColors(containerColor = PaleGreen),
-                    border = BorderStroke(1.dp, SoftGreen),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                SoftCard(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
-                            Text("🌱", fontSize = 24.sp)
-                            Spacer(modifier = Modifier.width(10.dp))
+                            Text("💡", fontSize = 24.sp)
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "You complete 90% of your learning tasks before noon.",
+                                    text = "Morning Focus Insight",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = DarkGreen
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "You tend to be more consistent with learning tasks in the morning.",
+                                    text = "You complete 90% of your learning tasks before noon. Scheduling deep work early keeps your streak strong.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SecondaryText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    lineHeight = 18.sp
                                 )
                             }
                         }
@@ -732,18 +717,18 @@ fun DashboardScreen(
 
                         Button(
                             onClick = onNavigateToInsights,
-                            shape = RoundedCornerShape(RadiusLarge),
+                            shape = RoundedCornerShape(RadiusMedium),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PrimaryGreen,
-                                contentColor = White
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = Color.White
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(40.dp)
                         ) {
                             Text(
-                                text = "Try This Suggestion",
-                                fontSize = 14.sp,
+                                text = "View Analytics & Insights",
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -760,7 +745,7 @@ fun DashboardScreen(
         if (showAiCoachSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showAiCoachSheet = false },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             ) {
                 Column(
@@ -773,8 +758,8 @@ fun DashboardScreen(
                             .fillMaxWidth()
                             .testTag("ai_coach_card"),
                         shape = RoundedCornerShape(RadiusLarge),
-                        colors = CardDefaults.cardColors(containerColor = PaleGreen),
-                        border = BorderStroke(1.dp, SoftGreen),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -789,24 +774,24 @@ fun DashboardScreen(
                                 ) {
                                     Surface(
                                         shape = CircleShape,
-                                        color = White,
+                                        color = MaterialTheme.colorScheme.surface,
                                         modifier = Modifier.size(42.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            AchieverLeafLogo(modifier = Modifier.size(26.dp), tint = PrimaryGreen)
+                                            AchieverLeafLogo(modifier = Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                     Column {
                                         Text(
-                                            text = "Achiever Coach 🌱",
+                                            text = "Achiever Coach",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            color = DarkGreen
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = "\"How can I help you today?\"",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = SecondaryText
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -818,8 +803,8 @@ fun DashboardScreen(
                                     },
                                     shape = RoundedCornerShape(RadiusLarge),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = PrimaryGreen,
-                                        contentColor = White
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = Color.White
                                     ),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                     modifier = Modifier.height(36.dp).testTag("button_chat_now")
@@ -844,10 +829,11 @@ fun DashboardScreen(
                                 coachActions.take(2).forEach { action ->
                                     Surface(
                                         shape = RoundedCornerShape(RadiusMedium),
-                                        color = White,
-                                        border = BorderStroke(1.dp, SoftBorder),
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                         modifier = Modifier
                                             .weight(1f)
+                                            .clip(RoundedCornerShape(RadiusMedium))
                                             .clickable {
                                                 showAiCoachSheet = false
                                                 onOpenAiCoach(action)
@@ -861,7 +847,7 @@ fun DashboardScreen(
                                                 text = action,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = DarkGreen,
+                                                color = MaterialTheme.colorScheme.primary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -879,10 +865,11 @@ fun DashboardScreen(
                                 coachActions.drop(2).forEach { action ->
                                     Surface(
                                         shape = RoundedCornerShape(RadiusMedium),
-                                        color = White,
-                                        border = BorderStroke(1.dp, SoftBorder),
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                         modifier = Modifier
                                             .weight(1f)
+                                            .clip(RoundedCornerShape(RadiusMedium))
                                             .clickable {
                                                 showAiCoachSheet = false
                                                 onOpenAiCoach(action)
@@ -896,7 +883,7 @@ fun DashboardScreen(
                                                 text = action,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
-                                                color = DarkGreen,
+                                                color = MaterialTheme.colorScheme.primary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )

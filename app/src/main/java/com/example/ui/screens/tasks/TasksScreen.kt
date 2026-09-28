@@ -3,7 +3,6 @@ package com.example.ui.screens.tasks
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import com.example.ui.components.AnimatedStaggeredCard
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -68,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -86,20 +81,10 @@ import com.example.ui.components.MindfulTimeManagementDialog
 import com.example.ui.components.PriorityBadge
 import com.example.ui.components.SoftCard
 import com.example.ui.components.calmTextFieldColors
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
 import com.example.ui.theme.RadiusMedium
 import com.example.ui.theme.RadiusSmall
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -121,6 +106,7 @@ fun TasksScreen(
     onAddSimpleTask: (String) -> Unit = {},
     onOpenCalendar: () -> Unit = {}
 ) {
+    val colors = AchieverTheme.colors
     // Tabs: TODAY, UPCOMING, COMPLETED, ALL
     var selectedFilter by remember { mutableStateOf("TODAY") }
     var simpleTaskInput by remember { mutableStateOf("") }
@@ -158,14 +144,13 @@ fun TasksScreen(
 
     var selectedSpecificDate by remember { mutableStateOf<String?>(null) }
 
-    // Filter tasks
-    val filteredTasks = remember(tasks, selectedFilter, todayDate, selectedSpecificDate, sortMode) {
+    val filteredTasks = remember(tasks, selectedFilter, selectedSpecificDate, sortMode) {
         val baseList = when (selectedFilter) {
             "TODAY" -> {
-                val targetDate = selectedSpecificDate ?: todayDate
-                tasks.filter { it.scheduledDate == targetDate }
+                val target = selectedSpecificDate ?: todayDate
+                tasks.filter { it.scheduledDate == target || (it.scheduledDate < target && it.status != TaskStatus.COMPLETED.name) }
             }
-            "UPCOMING" -> tasks.filter { it.scheduledDate > todayDate }
+            "UPCOMING" -> tasks.filter { it.scheduledDate > todayDate && it.status != TaskStatus.COMPLETED.name }
             "COMPLETED" -> tasks.filter { it.status == TaskStatus.COMPLETED.name }
             "ALL" -> tasks
             else -> tasks
@@ -192,14 +177,14 @@ fun TasksScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WarmIvory)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("tasks_screen")
         ) {
-            // 1. Top Bar: "Tasks" + working Calendar, Check-All, and 3-Dots Options
+            // 1. Top Bar: "Tasks" + Calendar, Check-All, and 3-Dots Options
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -212,13 +197,13 @@ fun TasksScreen(
                         text = "Tasks",
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
-                        color = PrimaryText
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     if (selectedSpecificDate != null && selectedFilter == "TODAY") {
                         Text(
                             text = "Showing date: $selectedSpecificDate",
                             fontSize = 11.sp,
-                            color = PrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -228,11 +213,14 @@ fun TasksScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // SEPARATE ADD TASK BUTTON (Cleanly in header, non-overlapping)
+                    // ADD TASK BUTTON (Cleanly in header, non-overlapping)
                     Button(
                         onClick = onAddTask,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        ),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
                         modifier = Modifier.testTag("tasks_add_button")
                     ) {
@@ -250,18 +238,18 @@ fun TasksScreen(
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
                                 contentDescription = "Calendar options",
-                                tint = if (selectedSpecificDate != null) PrimaryGreen else PrimaryText
+                                tint = if (selectedSpecificDate != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         DropdownMenu(
                             expanded = showCalendarMenu,
                             onDismissRequest = { showCalendarMenu = false },
-                            modifier = Modifier.background(White)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Open Full Calendar") },
+                                text = { Text("Open Full Calendar", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     showCalendarMenu = false
@@ -269,9 +257,9 @@ fun TasksScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Today's Tasks") },
+                                text = { Text("Today's Tasks", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     showCalendarMenu = false
@@ -280,9 +268,9 @@ fun TasksScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Tomorrow's Tasks") },
+                                text = { Text("Tomorrow's Tasks", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.EditCalendar, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     showCalendarMenu = false
@@ -291,9 +279,9 @@ fun TasksScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("All Upcoming Tasks") },
+                                text = { Text("All Upcoming Tasks", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     showCalendarMenu = false
@@ -325,7 +313,7 @@ fun TasksScreen(
                             imageVector = Icons.Default.DoneAll,
                             contentDescription = "Complete all",
                             tint = if (filteredTasks.isNotEmpty() && filteredTasks.all { it.status == TaskStatus.COMPLETED.name })
-                                PrimaryGreen else PrimaryText
+                                MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -338,18 +326,18 @@ fun TasksScreen(
                             Icon(
                                 imageVector = Icons.Default.MoreVert,
                                 contentDescription = "Task options",
-                                tint = PrimaryText
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         DropdownMenu(
                             expanded = showMoreOptionsMenu,
                             onDismissRequest = { showMoreOptionsMenu = false },
-                            modifier = Modifier.background(White)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Sort by Priority (Urgent first)") },
+                                text = { Text("Sort by Priority (Urgent first)", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Sort, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.Sort, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     sortMode = "PRIORITY"
@@ -357,9 +345,9 @@ fun TasksScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sort by Time / Schedule") },
+                                text = { Text("Sort by Time / Schedule", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     sortMode = "TIME"
@@ -367,9 +355,9 @@ fun TasksScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sort Alphabetically") },
+                                text = { Text("Sort Alphabetically", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Sort, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.Sort, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     sortMode = "ALPHA"
@@ -378,7 +366,7 @@ fun TasksScreen(
                             )
                             if (sortMode != "DEFAULT") {
                                 DropdownMenuItem(
-                                    text = { Text("Reset to Default Order") },
+                                    text = { Text("Reset to Default Order", color = MaterialTheme.colorScheme.onSurface) },
                                     onClick = {
                                         sortMode = "DEFAULT"
                                         showMoreOptionsMenu = false
@@ -386,9 +374,9 @@ fun TasksScreen(
                                 )
                             }
                             DropdownMenuItem(
-                                text = { Text("Add Detailed Task") },
+                                text = { Text("Add Detailed Task", color = MaterialTheme.colorScheme.onSurface) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Add, contentDescription = null, tint = PrimaryGreen)
+                                    Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 },
                                 onClick = {
                                     showMoreOptionsMenu = false
@@ -398,9 +386,9 @@ fun TasksScreen(
                             val completedInView = filteredTasks.filter { it.status == TaskStatus.COMPLETED.name }
                             if (completedInView.isNotEmpty()) {
                                 DropdownMenuItem(
-                                    text = { Text("Clear Completed (${completedInView.size})") },
+                                    text = { Text("Clear Completed (${completedInView.size})", color = colors.coral) },
                                     leadingIcon = {
-                                        Icon(Icons.Default.Delete, contentDescription = null, tint = SoftCoral)
+                                        Icon(Icons.Default.Delete, contentDescription = null, tint = colors.coral)
                                     },
                                     onClick = {
                                         showMoreOptionsMenu = false
@@ -432,10 +420,10 @@ fun TasksScreen(
                     val isSelected = selectedFilter == key
                     Surface(
                         shape = RoundedCornerShape(RadiusLarge),
-                        color = if (isSelected) DarkGreen else White,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                         border = BorderStroke(
                             1.dp,
-                            if (isSelected) DarkGreen else SoftBorder
+                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
                         ),
                         modifier = Modifier
                             .clip(RoundedCornerShape(RadiusLarge))
@@ -447,7 +435,7 @@ fun TasksScreen(
                     ) {
                         Text(
                             text = label,
-                            color = if (isSelected) White else PrimaryText,
+                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
@@ -469,26 +457,23 @@ fun TasksScreen(
                 Text(
                     text = displayDate,
                     style = MaterialTheme.typography.bodySmall,
-                    color = SecondaryText
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = "${filteredTasks.count { it.status == TaskStatus.COMPLETED.name }}/${filteredTasks.size} done",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = PrimaryGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             // Inline Simple To-Do Input Card
-            Card(
+            SoftCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                shape = RoundedCornerShape(RadiusLarge),
-                colors = CardDefaults.cardColors(containerColor = White),
-                border = BorderStroke(1.dp, SoftBorder)
+                    .padding(horizontal = 20.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -499,7 +484,7 @@ fun TasksScreen(
                     Icon(
                         imageVector = Icons.Default.AddCircleOutline,
                         contentDescription = null,
-                        tint = PrimaryGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
@@ -508,7 +493,7 @@ fun TasksScreen(
                             Text(
                                 text = "Simply add a to-do task...",
                                 fontSize = 13.sp,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         BasicTextField(
@@ -517,9 +502,10 @@ fun TasksScreen(
                             singleLine = true,
                             textStyle = androidx.compose.ui.text.TextStyle(
                                 fontSize = 13.sp,
-                                color = PrimaryText,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Normal
                             ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = {
                                 if (simpleTaskInput.isNotBlank()) {
@@ -537,7 +523,7 @@ fun TasksScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = PrimaryGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable {
@@ -550,7 +536,7 @@ fun TasksScreen(
                                 text = "Add",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = White,
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
@@ -585,7 +571,7 @@ fun TasksScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(filteredTasks, key = { it.id }) { task ->
                         val isDone = task.status == TaskStatus.COMPLETED.name
@@ -597,26 +583,26 @@ fun TasksScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Checkbox(
                                     checked = isDone,
                                     onCheckedChange = { onToggleTask(task, it) },
                                     colors = CheckboxDefaults.colors(
-                                        checkedColor = PrimaryGreen,
-                                        uncheckedColor = SecondaryText
+                                        checkedColor = MaterialTheme.colorScheme.primary,
+                                        uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 )
 
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = task.title,
                                         style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.Medium,
-                                        color = if (isDone) SecondaryText else PrimaryText,
+                                        color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                                         textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None
                                     )
 
@@ -638,7 +624,7 @@ fun TasksScreen(
                                             Text(
                                                 text = "🎯 ${linkedGoal.title}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = SecondaryText,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -656,13 +642,13 @@ fun TasksScreen(
                                             Text(
                                                 text = task.startTime,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = SecondaryText
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         Text(
                                             text = "${task.estimatedDurationMinutes}m",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = SecondaryText
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
 
@@ -675,7 +661,7 @@ fun TasksScreen(
                                             Icon(
                                                 imageVector = Icons.Default.MoreVert,
                                                 contentDescription = "Task actions",
-                                                tint = SecondaryText,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
@@ -683,12 +669,12 @@ fun TasksScreen(
                                         DropdownMenu(
                                             expanded = activeTaskMenuId == task.id,
                                             onDismissRequest = { activeTaskMenuId = null },
-                                            modifier = Modifier.background(White)
+                                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                                         ) {
                                             DropdownMenuItem(
-                                                text = { Text("Edit Task") },
+                                                text = { Text("Edit Task", color = MaterialTheme.colorScheme.onSurface) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.Edit, contentDescription = null, tint = PrimaryGreen)
+                                                    Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -696,9 +682,9 @@ fun TasksScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text("Reschedule to Today") },
+                                                text = { Text("Reschedule to Today", color = MaterialTheme.colorScheme.onSurface) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = PrimaryGreen)
+                                                    Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -707,9 +693,9 @@ fun TasksScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text("Reschedule to Tomorrow") },
+                                                text = { Text("Reschedule to Tomorrow", color = MaterialTheme.colorScheme.onSurface) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.EditCalendar, contentDescription = null, tint = PrimaryGreen)
+                                                    Icon(Icons.Default.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -718,9 +704,9 @@ fun TasksScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text("Pick Reschedule Date...") },
+                                                text = { Text("Pick Reschedule Date...", color = MaterialTheme.colorScheme.onSurface) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.DateRange, contentDescription = null, tint = PrimaryGreen)
+                                                    Icon(Icons.Default.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -728,9 +714,9 @@ fun TasksScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text(if (isDone) "Mark Incomplete" else "Mark Completed") },
+                                                text = { Text(if (isDone) "Mark Incomplete" else "Mark Completed", color = MaterialTheme.colorScheme.onSurface) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.Check, contentDescription = null, tint = PrimaryGreen)
+                                                    Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -738,9 +724,9 @@ fun TasksScreen(
                                                 }
                                             )
                                             DropdownMenuItem(
-                                                text = { Text("Delete Task") },
+                                                text = { Text("Delete Task", color = colors.coral) },
                                                 leadingIcon = {
-                                                    Icon(Icons.Default.Delete, contentDescription = null, tint = SoftCoral)
+                                                    Icon(Icons.Default.Delete, contentDescription = null, tint = colors.coral)
                                                 },
                                                 onClick = {
                                                     activeTaskMenuId = null
@@ -771,7 +757,6 @@ fun TasksScreen(
 
     // ============================================================
     // 1. MINDFUL TIME MANAGEMENT POPUP
-    // Shown whenever user reschedules a task
     // ============================================================
     timeManagementAlert?.let { (taskTitle, targetDate) ->
         MindfulTimeManagementDialog(
@@ -789,17 +774,17 @@ fun TasksScreen(
 
         AlertDialog(
             onDismissRequest = { reschedulingTask = null },
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(RadiusLarge),
             title = {
-                Text("Reschedule Task", fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text("Reschedule Task", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = "Choose a new target date for \"${task.title}\":",
                         fontSize = 13.sp,
-                        color = SecondaryText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     // Quick Date Preset Buttons
@@ -809,26 +794,40 @@ fun TasksScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = PaleGreen,
-                            border = BorderStroke(1.dp, PrimaryGreen),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable { customDateInput = todayDate }
                         ) {
-                            Text("Today", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DarkGreen, modifier = Modifier.padding(vertical = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(
+                                "Today",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
                         }
 
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = WarmCream,
-                            border = BorderStroke(1.dp, SoftBorder),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable { customDateInput = tomorrowDate }
                         ) {
-                            Text("Tomorrow", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryText, modifier = Modifier.padding(vertical = 8.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(
+                                "Tomorrow",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
                         }
                     }
 
@@ -852,14 +851,17 @@ fun TasksScreen(
                         timeManagementAlert = Pair(task.title, newDate)
                     },
                     shape = RoundedCornerShape(RadiusMedium),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen, contentColor = White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("Confirm Date", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { reschedulingTask = null }) {
-                    Text("Cancel", color = SecondaryText)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -867,7 +869,6 @@ fun TasksScreen(
 
     // ============================================================
     // 3. EDIT TASK DIALOG
-    // Complete editing for title, notes, date, duration, priority, category
     // ============================================================
     editingTask?.let { task ->
         var editTitle by remember { mutableStateOf(task.title) }
@@ -880,10 +881,10 @@ fun TasksScreen(
 
         AlertDialog(
             onDismissRequest = { editingTask = null },
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(RadiusLarge),
             title = {
-                Text("Edit Task", fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text("Edit Task", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             },
             text = {
                 Column(
@@ -933,17 +934,27 @@ fun TasksScreen(
 
                     // Priority Selector
                     Column {
-                        Text("Priority", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Priority",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf("LOW" to "Low", "MEDIUM" to "Medium", "HIGH" to "High", "URGENT" to "Urgent").forEach { (priKey, priLabel) ->
                                 val isSelected = editPriority.equals(priKey, ignoreCase = true)
                                 Surface(
                                     shape = RoundedCornerShape(RadiusSmall),
-                                    color = if (isSelected) PaleGreen else WarmCream,
-                                    border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                    ),
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(RadiusSmall))
@@ -953,7 +964,7 @@ fun TasksScreen(
                                         text = priLabel,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) DarkGreen else SecondaryText,
+                                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 6.dp),
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
@@ -991,21 +1002,23 @@ fun TasksScreen(
                             onUpdateTask(updatedTask)
                             editingTask = null
 
-                            // If date changed, prompt mindful time management reminder
                             if (isDateChanged) {
                                 timeManagementAlert = Pair(updatedTask.title, updatedTask.scheduledDate)
                             }
                         }
                     },
                     shape = RoundedCornerShape(RadiusMedium),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen, contentColor = White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("Save Changes", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingTask = null }) {
-                    Text("Cancel", color = SecondaryText)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

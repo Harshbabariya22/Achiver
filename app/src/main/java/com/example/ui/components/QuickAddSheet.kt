@@ -56,25 +56,10 @@ import com.example.data.model.GoalType
 import com.example.data.model.SkillEntity
 import com.example.data.model.TaskPriority
 import com.example.ui.QuickAddType
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
 import com.example.ui.theme.RadiusMedium
 import com.example.ui.theme.RadiusSmall
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SkyBlue
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.SoftLavender
-import com.example.ui.theme.SoftSky
-import com.example.ui.theme.SoftSunrise
-import com.example.ui.theme.SoftYellow
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,14 +76,14 @@ fun QuickAddSheet(
     onCreateEvent: (title: String, desc: String, date: String, startTime: String, endTime: String, location: String) -> Unit,
     onCreateHabit: (title: String, desc: String, category: String, frequency: String, targetDays: Int, emoji: String) -> Unit = { _, _, _, _, _, _ -> }
 ) {
-    // If opened without a specific choice, show the selection grid (NONE)
+    val colors = AchieverTheme.colors
     var selectedType by remember { mutableStateOf(initialType) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = WarmIvory,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -108,7 +93,7 @@ fun QuickAddSheet(
                 .padding(bottom = 36.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header: "What would you like to add?"
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,24 +103,24 @@ fun QuickAddSheet(
                     text = "What would you like to add?",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = PrimaryText
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 IconButton(onClick = onDismiss, modifier = Modifier.testTag("quick_add_close_button")) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", tint = SecondaryText)
+                    Icon(Icons.Default.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // SCREEN 8: 2x3 Grid of large rounded cards
+            // 2x3 Grid of large rounded cards
             val options = listOf(
-                QuickAddGridItem(QuickAddType.TASK, "Task", "A simple task to do", Icons.Default.Check, PaleGreen, PrimaryGreen),
-                QuickAddGridItem(QuickAddType.GOAL, "Goal", "A bigger achievement", Icons.Default.TrackChanges, Color(0xFFFBECE9), SoftCoral),
-                QuickAddGridItem(QuickAddType.SKILL, "Skill", "Learn and grow", Icons.Default.Psychology, SoftLavender, Color(0xFF6B588C)),
-                QuickAddGridItem(QuickAddType.HABIT, "Habit", "Build a habit", Icons.Default.Repeat, SoftGreen, DarkGreen),
-                QuickAddGridItem(QuickAddType.RESOURCE, "Resource", "Book, video, link", Icons.Default.Book, SoftSky, SkyBlue),
-                QuickAddGridItem(QuickAddType.EVENT, "Event", "An appointment", Icons.Default.CalendarMonth, SoftYellow, Color(0xFF91661A))
+                QuickAddGridItem(QuickAddType.TASK, "Task", "A simple task to do", Icons.Default.Check, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary),
+                QuickAddGridItem(QuickAddType.GOAL, "Goal", "A bigger achievement", Icons.Default.TrackChanges, colors.coralContainer, colors.coral),
+                QuickAddGridItem(QuickAddType.SKILL, "Skill", "Learn and grow", Icons.Default.Psychology, colors.purpleContainer, colors.purple),
+                QuickAddGridItem(QuickAddType.HABIT, "Habit", "Build a habit", Icons.Default.Repeat, colors.peachContainer, colors.peach),
+                QuickAddGridItem(QuickAddType.RESOURCE, "Resource", "Book, video, link", Icons.Default.Book, colors.skyContainer, colors.sky),
+                QuickAddGridItem(QuickAddType.EVENT, "Event", "An appointment", Icons.Default.CalendarMonth, colors.goldContainer, colors.gold)
             )
 
             // 2-column grid layout
@@ -150,14 +135,15 @@ fun QuickAddSheet(
                             Card(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .clip(RoundedCornerShape(RadiusLarge))
                                     .clickable { selectedType = item.type },
                                 shape = RoundedCornerShape(RadiusLarge),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isSelected) PaleGreen else White
+                                    containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                 ),
                                 border = BorderStroke(
                                     if (isSelected) 2.dp else 1.dp,
-                                    if (isSelected) PrimaryGreen else SoftBorder
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                                 ),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
@@ -184,12 +170,12 @@ fun QuickAddSheet(
                                         text = item.title,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = PrimaryText
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = item.subtitle,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SecondaryText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 16.sp
                                     )
                                 }
@@ -294,8 +280,8 @@ fun TaskQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -343,8 +329,8 @@ fun GoalQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -390,8 +376,8 @@ fun SkillQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -416,15 +402,14 @@ fun ResourceQuickForm(
     var notes by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Format Switcher: URL (Video/Article) vs PDF / Document
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
                 shape = RoundedCornerShape(RadiusMedium),
-                color = if (resourceFormat == "URL") PrimaryGreen else White,
-                border = BorderStroke(1.dp, if (resourceFormat == "URL") PrimaryGreen else SoftBorder),
+                color = if (resourceFormat == "URL") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, if (resourceFormat == "URL") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(RadiusMedium))
@@ -434,18 +419,18 @@ fun ResourceQuickForm(
                     }
             ) {
                 Text(
-                    text = "🔗 Video or Web URL",
+                    text = "🔗 Video / Web URL",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = if (resourceFormat == "URL") White else PrimaryText,
+                    color = if (resourceFormat == "URL") Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp)
                 )
             }
 
             Surface(
                 shape = RoundedCornerShape(RadiusMedium),
-                color = if (resourceFormat == "PDF") PrimaryGreen else White,
-                border = BorderStroke(1.dp, if (resourceFormat == "PDF") PrimaryGreen else SoftBorder),
+                color = if (resourceFormat == "PDF") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, if (resourceFormat == "PDF") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(RadiusMedium))
@@ -458,56 +443,9 @@ fun ResourceQuickForm(
                     text = "📄 PDF or Book",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = if (resourceFormat == "PDF") White else PrimaryText,
+                    color = if (resourceFormat == "PDF") Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp)
                 )
-            }
-        }
-
-        // Sub-type chips
-        if (resourceFormat == "URL") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("VIDEO" to "🎥 Video / Webinar", "ARTICLE" to "🌐 Web Article").forEach { (typeKey, typeLabel) ->
-                    val isSelected = specificType == typeKey
-                    Surface(
-                        shape = RoundedCornerShape(RadiusSmall),
-                        color = if (isSelected) PaleGreen else White,
-                        border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(RadiusSmall))
-                            .clickable { specificType = typeKey }
-                    ) {
-                        Text(
-                            text = typeLabel,
-                            fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) DarkGreen else SecondaryText,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("PDF" to "📄 PDF Document", "BOOK" to "📚 E-Book / Guide").forEach { (typeKey, typeLabel) ->
-                    val isSelected = specificType == typeKey
-                    Surface(
-                        shape = RoundedCornerShape(RadiusSmall),
-                        color = if (isSelected) PaleGreen else White,
-                        border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(RadiusSmall))
-                            .clickable { specificType = typeKey }
-                    ) {
-                        Text(
-                            text = typeLabel,
-                            fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) DarkGreen else SecondaryText,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
             }
         }
 
@@ -546,8 +484,8 @@ fun ResourceQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -584,8 +522,8 @@ fun EventQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -629,7 +567,7 @@ fun HabitQuickForm(
             text = "Choose Icon:",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = SecondaryText
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Row(
@@ -637,12 +575,14 @@ fun HabitQuickForm(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             listOf("🌱", "☀️", "📚", "🧘", "⚡", "💧").forEach { em ->
+                val isSelected = emoji == em
                 Surface(
                     shape = CircleShape,
-                    color = if (emoji == em) PaleGreen else WarmCream,
-                    border = BorderStroke(1.dp, if (emoji == em) PrimaryGreen else SoftBorder),
+                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                     modifier = Modifier
                         .size(42.dp)
+                        .clip(CircleShape)
                         .clickable { emoji = em }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -660,8 +600,8 @@ fun HabitQuickForm(
             },
             shape = RoundedCornerShape(RadiusLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
             ),
             modifier = Modifier
                 .fillMaxWidth()

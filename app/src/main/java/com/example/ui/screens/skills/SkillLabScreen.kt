@@ -377,10 +377,10 @@ fun SkillLabScreen(
 
         AlertDialog(
             onDismissRequest = { editingSkill = null },
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(RadiusLarge),
             title = {
-                Text("Edit Skill", fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text("Edit Skill", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             },
             text = {
                 Column(
@@ -448,14 +448,14 @@ fun SkillLabScreen(
                         }
                     },
                     shape = RoundedCornerShape(RadiusMedium),
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White)
                 ) {
                     Text("Save Changes", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingSkill = null }) {
-                    Text("Cancel", color = SecondaryText)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )

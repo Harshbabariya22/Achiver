@@ -367,10 +367,10 @@ fun ProfileScreen(
         "NOTIFICATIONS" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(RadiusLarge),
                 title = {
-                    Text("Notification Preferences", fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text("Notification Preferences", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -382,7 +382,7 @@ fun ProfileScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { activeDialog = null }) {
-                        Text("Save Preferences", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                        Text("Save Preferences", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             )
@@ -405,8 +405,8 @@ fun ProfileScreen(
                         )
 
                         val themeOptions = listOf(
-                            Triple(ThemeMode.LIGHT, "Light Mode", "Warm ivory backgrounds, crisp white surfaces, vibrant green & semantic accents"),
-                            Triple(ThemeMode.DARK, "Dark Mode", "Deep forest slate, layered dark surfaces, soft luminous accents"),
+                            Triple(ThemeMode.LIGHT, "Light Mode", "Crisp porcelain canvas, pure white cards, electric neo-indigo & luminous accents"),
+                            Triple(ThemeMode.DARK, "Dark Mode", "Obsidian midnight slate, dark glass surfaces, neon indigo & cyber accents"),
                             Triple(ThemeMode.SYSTEM, "System Default", "Automatically match your Android device settings")
                         )
 
@@ -456,10 +456,10 @@ fun ProfileScreen(
         "LANGUAGE" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(RadiusLarge),
                 title = {
-                    Text("Select Language", fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text("Select Language", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -474,17 +474,17 @@ fun ProfileScreen(
                                 RadioButton(
                                     selected = selectedLanguage == lang,
                                     onClick = { selectedLanguage = lang },
-                                    colors = RadioButtonDefaults.colors(selectedColor = PrimaryGreen)
+                                    colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(lang, fontSize = 13.sp, color = PrimaryText)
+                                Text(lang, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = { activeDialog = null }) {
-                        Text("Confirm", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                        Text("Confirm", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             )
@@ -493,34 +493,34 @@ fun ProfileScreen(
         "DATA_PRIVACY" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(RadiusLarge),
                 title = {
-                    Text("Data & Privacy", fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text("Data & Privacy", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = "Achiever is designed offline-first. Your milestones, reflections, habits, and skills are stored locally on your device in a private SQLite database.",
                             fontSize = 13.sp,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Surface(
                             shape = RoundedCornerShape(RadiusMedium),
-                            color = PaleGreen,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
-                                Text("Security Status", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
-                                Text("• Zero unencrypted data transmission", fontSize = 11.sp, color = SecondaryText)
-                                Text("• Fully functional offline", fontSize = 11.sp, color = SecondaryText)
+                                Text("Security Status", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                Text("• Zero unencrypted data transmission", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("• Fully functional offline", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = { activeDialog = null }) {
-                        Text("Understood", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                        Text("Understood", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             )
@@ -529,37 +529,37 @@ fun ProfileScreen(
         "HELP_SUPPORT" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(RadiusLarge),
                 title = {
-                    Text("Help & Support", fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text("Help & Support", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Frequently Asked Questions", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+                        Text("Frequently Asked Questions", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(
-                            text = "Q: How do I plan my day?\nA: Use the Today tab or ask the Achiever Coach 🌱 to generate a focused schedule.",
+                            text = "Q: How do I plan my day?\nA: Use the Today tab or ask the Achiever Coach to generate a focused schedule.",
                             fontSize = 12.sp,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Q: How does skill level progression work?\nA: Complete linked learning tasks and practice sessions to advance your mastery level.",
                             fontSize = 12.sp,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(4.dp))
                         if (feedbackSubmitted) {
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = PaleGreen,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = "✓ Thank you! Your feedback has been recorded.",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = DarkGreen,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(10.dp)
                                 )
                             }
@@ -582,13 +582,13 @@ fun ProfileScreen(
                                 feedbackSubmitted = true
                                 feedbackText = ""
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
-                            Text("Send", color = White)
+                            Text("Send", color = androidx.compose.ui.graphics.Color.White)
                         }
                     } else {
                         TextButton(onClick = { activeDialog = null }) {
-                            Text("Close", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                            Text("Close", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -598,32 +598,32 @@ fun ProfileScreen(
         "ABOUT" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },
-                containerColor = White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(RadiusLarge),
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AchieverLeafLogo(modifier = Modifier.size(24.dp), tint = PrimaryGreen)
-                        Text("About Achiever", fontWeight = FontWeight.Bold, color = PrimaryText)
+                        AchieverLeafLogo(modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                        Text("About Achiever", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
                 },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Achiever — Personal Growth Operating System", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = DarkGreen)
-                        Text("Version 2.4.0 • Built with Material 3 & Jetpack Compose", fontSize = 12.sp, color = SecondaryText)
+                        Text("Achiever — Personal Growth Operating System", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+                        Text("Version 2.4.0 • Built with Material 3 & Jetpack Compose", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Achiever is crafted to help you plan daily actions, cultivate habits, master skills, and achieve goals with clarity and calm intentionality.",
                             fontSize = 12.sp,
-                            color = PrimaryText,
+                            color = MaterialTheme.colorScheme.onSurface,
                             lineHeight = 17.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("© 2026 Achiever. Designed for focused execution.", fontSize = 11.sp, color = SecondaryText)
+                        Text("© 2026 Achiever. Designed for focused execution.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = { activeDialog = null }) {
-                        Text("Close", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                        Text("Close", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             )

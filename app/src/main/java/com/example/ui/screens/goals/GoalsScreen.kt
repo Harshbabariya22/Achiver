@@ -371,10 +371,10 @@ fun GoalsScreen(
 
         AlertDialog(
             onDismissRequest = { editingGoal = null },
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(RadiusLarge),
             title = {
-                Text("Edit Goal", fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text("Edit Goal", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             },
             text = {
                 Column(
@@ -434,7 +434,7 @@ fun GoalsScreen(
                         }
                     },
                     shape = RoundedCornerShape(RadiusMedium),
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White)
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.coral, contentColor = Color.White)
                 ) {
                     Text("Save Changes", fontWeight = FontWeight.Bold)
                 }

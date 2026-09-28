@@ -94,7 +94,7 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WarmIvory)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         when (currentStage) {
             // SCREEN 1: SPLASH SCREEN (from design image)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,19 +44,10 @@ import com.example.data.model.GoalEntity
 import com.example.data.model.GoalType
 import com.example.data.model.SkillEntity
 import com.example.data.model.TaskPriority
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
 import com.example.ui.theme.RadiusMedium
 import com.example.ui.theme.RadiusSmall
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.White
 
 // ==========================================
 // 1. DETAILED ADD TASK DIALOG
@@ -96,14 +86,14 @@ fun DetailedAddTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = "New Task",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -128,7 +118,7 @@ fun DetailedAddTaskDialog(
 
                 // Date Selection Chips
                 Column {
-                    Text("Scheduled Date", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Scheduled Date", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -136,8 +126,8 @@ fun DetailedAddTaskDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = if (scheduledDate == todayDate) PaleGreen else WarmCream,
-                            border = BorderStroke(1.dp, if (scheduledDate == todayDate) PrimaryGreen else SoftBorder),
+                            color = if (scheduledDate == todayDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, if (scheduledDate == todayDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(RadiusSmall))
@@ -147,7 +137,7 @@ fun DetailedAddTaskDialog(
                                 text = "Today",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (scheduledDate == todayDate) DarkGreen else SecondaryText,
+                                color = if (scheduledDate == todayDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
@@ -155,13 +145,12 @@ fun DetailedAddTaskDialog(
 
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = if (scheduledDate != todayDate) PaleGreen else WarmCream,
-                            border = BorderStroke(1.dp, if (scheduledDate != todayDate) PrimaryGreen else SoftBorder),
+                            color = if (scheduledDate != todayDate) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, if (scheduledDate != todayDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable {
-                                    // Set to tomorrow or custom
                                     scheduledDate = "2026-09-29"
                                 }
                         ) {
@@ -169,7 +158,7 @@ fun DetailedAddTaskDialog(
                                 text = if (scheduledDate == todayDate) "Tomorrow" else scheduledDate,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (scheduledDate != todayDate) DarkGreen else SecondaryText,
+                                color = if (scheduledDate != todayDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
@@ -210,7 +199,7 @@ fun DetailedAddTaskDialog(
                         val isSelected = durationMinutes == mins
                         Surface(
                             shape = RoundedCornerShape(RadiusSmall),
-                            color = if (isSelected) DarkGreen else WarmCream,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(RadiusSmall))
                                 .clickable { durationMinutes = mins }
@@ -218,7 +207,7 @@ fun DetailedAddTaskDialog(
                             Text(
                                 text = "${mins}m",
                                 fontSize = 11.sp,
-                                color = if (isSelected) White else PrimaryText,
+                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
@@ -227,7 +216,7 @@ fun DetailedAddTaskDialog(
 
                 // Priority Selector
                 Column {
-                    Text("Priority", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Priority", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -242,8 +231,8 @@ fun DetailedAddTaskDialog(
                             val isSelected = priority == p
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) PaleGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(RadiusSmall))
@@ -253,7 +242,7 @@ fun DetailedAddTaskDialog(
                                     text = label,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) DarkGreen else SecondaryText,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 7.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
@@ -264,7 +253,7 @@ fun DetailedAddTaskDialog(
 
                 // Category Chips
                 Column {
-                    Text("Category / Focus Tag", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Category / Focus Tag", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -274,7 +263,7 @@ fun DetailedAddTaskDialog(
                             val isSelected = category == cat
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { category = cat }
@@ -283,7 +272,7 @@ fun DetailedAddTaskDialog(
                                     text = cat,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -322,7 +311,10 @@ fun DetailedAddTaskDialog(
                     }
                 },
                 shape = RoundedCornerShape(RadiusMedium),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier.testTag("task_confirm_save_button")
             ) {
                 Text("Create Task", fontWeight = FontWeight.Bold)
@@ -330,7 +322,7 @@ fun DetailedAddTaskDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = SecondaryText)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )
@@ -351,6 +343,7 @@ fun DetailedAddGoalDialog(
         targetDate: String
     ) -> Unit
 ) {
+    val colors = AchieverTheme.colors
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Career") }
@@ -367,14 +360,14 @@ fun DetailedAddGoalDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = "New Goal",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -396,7 +389,7 @@ fun DetailedAddGoalDialog(
 
                 // Category Chips
                 Column {
-                    Text("Category", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Category", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -406,7 +399,7 @@ fun DetailedAddGoalDialog(
                             val isSelected = category == cat
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
+                                color = if (isSelected) colors.coral else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { category = cat }
@@ -414,7 +407,7 @@ fun DetailedAddGoalDialog(
                                 Text(
                                     text = cat,
                                     fontSize = 11.sp,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -424,7 +417,7 @@ fun DetailedAddGoalDialog(
 
                 // Goal Horizon Type
                 Column {
-                    Text("Horizon / Timeframe", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Horizon / Timeframe", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -434,8 +427,8 @@ fun DetailedAddGoalDialog(
                             val isSelected = goalType == type
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) PaleGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                color = if (isSelected) colors.coralContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) colors.coral else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(RadiusSmall))
@@ -445,7 +438,7 @@ fun DetailedAddGoalDialog(
                                     text = label,
                                     fontSize = 10.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) DarkGreen else SecondaryText,
+                                    color = if (isSelected) colors.coral else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 7.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
@@ -483,7 +476,10 @@ fun DetailedAddGoalDialog(
                     }
                 },
                 shape = RoundedCornerShape(RadiusMedium),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.coral,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier.testTag("goal_confirm_save_button")
             ) {
                 Text("Create Goal", fontWeight = FontWeight.Bold)
@@ -491,7 +487,7 @@ fun DetailedAddGoalDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = SecondaryText)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )
@@ -510,6 +506,7 @@ fun DetailedAddSkillDialog(
         targetLevel: String
     ) -> Unit
 ) {
+    val colors = AchieverTheme.colors
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Technical") }
@@ -521,14 +518,14 @@ fun DetailedAddSkillDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = "New Skill Lab",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -550,7 +547,7 @@ fun DetailedAddSkillDialog(
 
                 // Category Chips
                 Column {
-                    Text("Domain", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Domain", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -560,7 +557,7 @@ fun DetailedAddSkillDialog(
                             val isSelected = category == cat
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
+                                color = if (isSelected) colors.purple else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { category = cat }
@@ -568,7 +565,7 @@ fun DetailedAddSkillDialog(
                                 Text(
                                     text = cat,
                                     fontSize = 11.sp,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -578,7 +575,7 @@ fun DetailedAddSkillDialog(
 
                 // Target Level
                 Column {
-                    Text("Target Level", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Target Level", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -588,8 +585,8 @@ fun DetailedAddSkillDialog(
                             val isSelected = targetLevel == lvl
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) PaleGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                color = if (isSelected) colors.purpleContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) colors.purple else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(RadiusSmall))
@@ -599,7 +596,7 @@ fun DetailedAddSkillDialog(
                                     text = lvl,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) DarkGreen else SecondaryText,
+                                    color = if (isSelected) colors.purple else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 7.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
@@ -642,7 +639,10 @@ fun DetailedAddSkillDialog(
                     }
                 },
                 shape = RoundedCornerShape(RadiusMedium),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.purple,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier.testTag("skill_confirm_save_button")
             ) {
                 Text("Create Skill", fontWeight = FontWeight.Bold)
@@ -650,7 +650,7 @@ fun DetailedAddSkillDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = SecondaryText)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )
@@ -682,14 +682,14 @@ fun DetailedAddActivityDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
                 text = "Log Activity",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PrimaryText
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
@@ -711,7 +711,7 @@ fun DetailedAddActivityDialog(
 
                 // Category Chips
                 Column {
-                    Text("Category", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Category", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -721,7 +721,7 @@ fun DetailedAddActivityDialog(
                             val isSelected = category == cat
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { category = cat }
@@ -729,7 +729,7 @@ fun DetailedAddActivityDialog(
                                 Text(
                                     text = cat,
                                     fontSize = 11.sp,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -739,7 +739,7 @@ fun DetailedAddActivityDialog(
 
                 // Duration
                 Column {
-                    Text("Duration: ${durationMinutes} minutes", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Duration: ${durationMinutes} minutes", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -749,7 +749,7 @@ fun DetailedAddActivityDialog(
                             val isSelected = durationMinutes == mins
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { durationMinutes = mins }
@@ -757,7 +757,7 @@ fun DetailedAddActivityDialog(
                                 Text(
                                     text = "${mins}m",
                                     fontSize = 11.sp,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -767,7 +767,7 @@ fun DetailedAddActivityDialog(
 
                 // Energy / Mood rating (1-5)
                 Column {
-                    Text("Energy / Focus Rating (1-5)", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Energy / Focus Rating (1-5)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -777,8 +777,8 @@ fun DetailedAddActivityDialog(
                             val isSelected = energyLevel == star
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) PaleGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(RadiusSmall))
@@ -788,7 +788,7 @@ fun DetailedAddActivityDialog(
                                     text = "★ $star",
                                     fontSize = 12.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) DarkGreen else SecondaryText,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 7.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
@@ -817,7 +817,10 @@ fun DetailedAddActivityDialog(
                     }
                 },
                 shape = RoundedCornerShape(RadiusMedium),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier.testTag("activity_confirm_save_button")
             ) {
                 Text("Log Activity", fontWeight = FontWeight.Bold)
@@ -825,7 +828,7 @@ fun DetailedAddActivityDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = SecondaryText)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )
@@ -839,6 +842,7 @@ fun DetailedAddHabitDialog(
     onDismiss: () -> Unit,
     onSaveHabit: (title: String, description: String, category: String, frequency: String, targetDays: Int, emoji: String) -> Unit
 ) {
+    val colors = AchieverTheme.colors
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Health") }
@@ -851,7 +855,7 @@ fun DetailedAddHabitDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = White,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(RadiusLarge),
         title = {
             Row(
@@ -859,10 +863,10 @@ fun DetailedAddHabitDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Create Habit & Ritual", fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text("Create Habit & Ritual", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Surface(
                     shape = CircleShape,
-                    color = SoftGreen,
+                    color = colors.peachContainer,
                     modifier = Modifier.size(36.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -902,7 +906,7 @@ fun DetailedAddHabitDialog(
 
                 // Category selection
                 Column {
-                    Text("Category", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Category", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier
@@ -914,8 +918,8 @@ fun DetailedAddHabitDialog(
                             val isSelected = category == cat
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) DarkGreen else SoftBorder),
+                                color = if (isSelected) colors.peach else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) colors.peach else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(RadiusSmall))
                                     .clickable { category = cat }
@@ -924,7 +928,7 @@ fun DetailedAddHabitDialog(
                                     text = cat,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
@@ -934,7 +938,7 @@ fun DetailedAddHabitDialog(
 
                 // Frequency selection
                 Column {
-                    Text("Frequency", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Frequency", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -944,8 +948,8 @@ fun DetailedAddHabitDialog(
                             val isSelected = frequency == fKey
                             Surface(
                                 shape = RoundedCornerShape(RadiusSmall),
-                                color = if (isSelected) DarkGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) DarkGreen else SoftBorder),
+                                color = if (isSelected) colors.peachContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) colors.peach else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(RadiusSmall))
@@ -962,7 +966,7 @@ fun DetailedAddHabitDialog(
                                     text = fLabel,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) White else PrimaryText,
+                                    color = if (isSelected) colors.peach else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(vertical = 7.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
@@ -973,7 +977,7 @@ fun DetailedAddHabitDialog(
 
                 // Emoji Picker
                 Column {
-                    Text("Icon Emoji", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
+                    Text("Icon Emoji", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier
@@ -985,8 +989,8 @@ fun DetailedAddHabitDialog(
                             val isSelected = emoji == e
                             Surface(
                                 shape = CircleShape,
-                                color = if (isSelected) PaleGreen else WarmCream,
-                                border = BorderStroke(1.dp, if (isSelected) PrimaryGreen else SoftBorder),
+                                color = if (isSelected) colors.peachContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, if (isSelected) colors.peach else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
@@ -1010,7 +1014,10 @@ fun DetailedAddHabitDialog(
                     }
                 },
                 shape = RoundedCornerShape(RadiusMedium),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen, contentColor = White),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.peach,
+                    contentColor = Color.White
+                ),
                 modifier = Modifier.testTag("habit_confirm_save_button")
             ) {
                 Text("Create Habit", fontWeight = FontWeight.Bold)
@@ -1018,7 +1025,7 @@ fun DetailedAddHabitDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = SecondaryText)
+                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )
