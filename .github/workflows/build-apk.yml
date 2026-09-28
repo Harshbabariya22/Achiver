@@ -26,12 +26,23 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Accept Android Licenses & Build APK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      - name: Prepare Keystore and Environment
         run: |
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          # Create .env if missing
+          touch .env
+          
+          # Restore debug.keystore from base64 if available
+          if [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+          
+          # If debug.keystore is still missing, generate standard debug keystore
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build APK with Gradle
+        run: |
           gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
