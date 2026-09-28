@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 1. SUN GLOW & RAYS (Centered at 54, 34) -->
+    <!-- Top vertical ray -->
+    <path
+        android:pathData="M52.5,17 L55.5,17 L55.5,25 L52.5,25 Z"
+        android:fillColor="#F6BC42" />
+
+    <!-- Top-left ray (45 deg) -->
+    <path
+        android:pathData="M41.5,20.5 L43.8,18.5 L49.5,25.5 L47.2,27.5 Z"
+        android:fillColor="#F6BC42" />
+
+    <!-- Top-right ray (45 deg) -->
+    <path
+        android:pathData="M66.5,20.5 L64.2,18.5 L58.5,25.5 L60.8,27.5 Z"
+        android:fillColor="#F6BC42" />
+
+    <!-- Far-left horizontal ray -->
+    <path
+        android:pathData="M32,34 L40,34 L40,36.5 L32,36.5 Z"
+        android:fillColor="#F6BC42" />
+
+    <!-- Far-right horizontal ray -->
+    <path
+        android:pathData="M68,34 L76,34 L76,36.5 L68,36.5 Z"
+        android:fillColor="#F6BC42" />
+
+    <!-- Rising Sun Disk -->
+    <path
+        android:pathData="M39,36 A15,15 0 0,1 69,36 A15,15 0 0,1 39,36 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="21"
+                android:endX="54"
+                android:endY="45"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFE873" />
+                <item android:offset="0.5" android:color="#FFC837" />
+                <item android:offset="1.0" android:color="#FFA000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 2. MOUNTAIN 'A' PEAK - BASE SILHOUETTE -->
+    <!-- Overall Mountain Base (Rich Emerald Green) -->
+    <path
+        android:pathData="M54,30 C53,30 51.5,32 50,35 L26,78 C24.5,80.5 26.5,84 29.5,84 L41,84 C42.5,84 44,83 44.5,81.5 L49.5,69 C50,68 51,67 52.5,67 L55.5,67 C57,67 58,68 58.5,69 L63.5,81.5 C64,83 65.5,84 67,84 L78.5,84 C81.5,84 83.5,80.5 82,78 L58,35 C56.5,32 55,30 54,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="26"
+                android:startY="30"
+                android:endX="82"
+                android:endY="84"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#0F4F36" />
+                <item android:offset="0.4" android:color="#196C4B" />
+                <item android:offset="0.8" android:color="#23885E" />
+                <item android:offset="1.0" android:color="#2CA070" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Mountain Left Shadow Fold (Dark Emerald for 3D depth) -->
+    <path
+        android:pathData="M54,30 C53,30 51.5,32 50,35 L26,78 C24.5,80.5 26.5,84 29.5,84 L41,84 C42.5,84 44,83 44.5,81.5 L49.5,69 C50,68 51,67 52.5,67 L54,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="26"
+                android:startY="30"
+                android:endX="54"
+                android:endY="84"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#0B3E2A" />
+                <item android:offset="0.6" android:color="#12573B" />
+                <item android:offset="1.0" android:color="#1A6E4B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 3. INNER MOUNTAIN CREST HIGHLIGHT (Letter 'A' Arch) -->
+    <path
+        android:pathData="M54,42 C51,48 48,56 46,65 C49,63 53,62 57,63 C58,56 56,48 54,42 Z"
+        android:fillColor="#11553B" />
+
+    <!-- 4. ASCENDING WINDING PATHWAY (Journey to the top) -->
+    <path
+        android:pathData="M55,59 C53,59 51,62 49,66 C46,71 42,73 37,76 C35,77 34,79 34.5,81 C35,83 37,84 39,84 C46,84 53,80 57,75 C60,71 61,68 60,64 C59.5,61 57.5,59 55,59 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="55"
+                android:startY="59"
+                android:endX="35"
+                android:endY="84"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFDF7" />
+                <item android:offset="0.5" android:color="#FAF3DE" />
+                <item android:offset="1.0" android:color="#EFE4C6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Path lower extension (sweeping curve forward) -->
+    <path
+        android:pathData="M34,81 C36,81 44,79 48,74 C52,69 54,65 54,61 C53.5,61 52,62 50.5,64 C47,68 43,72 37,75 C34.5,76 33.5,78.5 34,81 Z"
+        android:fillColor="#FAF6EB" />
+
+    <!-- 5. VIBRANT GROWTH LEAVES ON THE RIGHT SLOPE -->
+    <!-- Leaf 1: Upper large growth leaf -->
+    <path
+        android:pathData="M66,45 C73,43 83,49 84,62 C73,63 67,55 66,45 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="66"
+                android:startY="45"
+                android:endX="84"
+                android:endY="62"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#81C784" />
+                <item android:offset="0.5" android:color="#4CAF50" />
+                <item android:offset="1.0" android:color="#2E7D32" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Leaf 1 Central Vein -->
+    <path
+        android:pathData="M66,45 C72,50 78,56 84,62"
+        android:strokeColor="#A5D6A7"
+        android:strokeWidth="0.8"
+        android:fillColor="#00000000" />
+
+    <!-- Leaf 2: Lower sprouting leaf -->
+    <path
+        android:pathData="M72,61 C77,60 83,64 83,72 C76,73 73,68 72,61 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="72"
+                android:startY="60"
+                android:endX="83"
+                android:endY="72"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#9CCC65" />
+                <item android:offset="0.6" android:color="#689F38" />
+                <item android:offset="1.0" android:color="#33691E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+</vector>

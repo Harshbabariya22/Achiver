@@ -1,0 +1,6 @@
+{
+  "name": "Achiever",
+  "description": "Turn life vision into daily action. Personal goal, task, skill development, calendar, resources, reviews, and analytics system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

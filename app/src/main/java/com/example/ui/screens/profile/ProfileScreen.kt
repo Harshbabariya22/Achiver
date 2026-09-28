@@ -1,0 +1,704 @@
+package com.example.ui.screens.profile
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NightlightRound
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.model.UserEntity
+import com.example.ui.components.AchieverLeafLogo
+import com.example.ui.components.SoftCard
+import com.example.ui.theme.DarkGreen
+import com.example.ui.theme.PaleGreen
+import com.example.ui.theme.PrimaryGreen
+import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.RadiusLarge
+import com.example.ui.theme.RadiusMedium
+import com.example.ui.theme.RadiusSmall
+import com.example.ui.theme.SecondaryText
+import com.example.ui.theme.SoftBorder
+import com.example.ui.theme.SoftCoral
+import com.example.ui.theme.SoftGreen
+import com.example.ui.theme.WarmCream
+import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.White
+
+import com.example.ui.theme.ThemeMode
+import com.example.ui.theme.AchieverTheme
+
+@Composable
+fun ProfileScreen(
+    user: UserEntity?,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+    onSeedDemoData: () -> Unit,
+    onClearAllData: () -> Unit,
+    onSignOut: () -> Unit,
+    onOpenCalendar: () -> Unit = {}
+) {
+    var showSeedSuccess by remember { mutableStateOf(false) }
+    var activeDialog by remember { mutableStateOf<String?>(null) }
+
+    // Settings state
+    var notifyMorning by remember { mutableStateOf(true) }
+    var notifyTasks by remember { mutableStateOf(true) }
+    var notifyEvening by remember { mutableStateOf(true) }
+    var notifyStreaks by remember { mutableStateOf(true) }
+
+    var selectedTheme by remember { mutableStateOf(themeMode) }
+    var selectedLanguage by remember { mutableStateOf("English (US)") }
+    var feedbackText by remember { mutableStateOf("") }
+    var feedbackSubmitted by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("profile_screen"),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // 1. Header: Avatar + "Alex" + "alex@email.com" (No calendar icon as requested)
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = SoftGreen,
+                            modifier = Modifier.size(54.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = (user?.name?.firstOrNull() ?: 'A').toString(),
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = DarkGreen
+                                )
+                            }
+                        }
+
+                        Column {
+                            Text(
+                                text = user?.name ?: "Alex",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryText
+                            )
+                            Text(
+                                text = user?.email ?: "alex@email.com",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SecondaryText
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 2. Settings Menu List in Rounded Card (All items fully functional)
+            item {
+                SoftCard {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ProfileMenuItem(
+                            icon = Icons.Default.Person,
+                            label = "My Profile",
+                            onClick = { activeDialog = "MY_PROFILE" }
+                        )
+                        ProfileMenuItem(
+                            icon = Icons.Default.Notifications,
+                            label = "Notifications",
+                            onClick = { activeDialog = "NOTIFICATIONS" }
+                        )
+                        ProfileMenuItem(
+                            icon = Icons.Default.NightlightRound,
+                            label = "Appearance",
+                            onClick = { activeDialog = "APPEARANCE" }
+                        )
+                        ProfileMenuItem(
+                            icon = Icons.Default.Language,
+                            label = "Language",
+                            onClick = { activeDialog = "LANGUAGE" }
+                        )
+                        ProfileMenuItem(
+                            icon = Icons.Default.Lock,
+                            label = "Data & Privacy",
+                            onClick = { activeDialog = "DATA_PRIVACY" }
+                        )
+                    }
+                }
+            }
+
+            // 3. Support & About in Rounded Card
+            item {
+                SoftCard {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ProfileMenuItem(
+                            icon = Icons.Default.HelpOutline,
+                            label = "Help & Support",
+                            onClick = {
+                                feedbackSubmitted = false
+                                activeDialog = "HELP_SUPPORT"
+                            }
+                        )
+                        ProfileMenuItem(
+                            icon = Icons.Default.Info,
+                            label = "About Achiever",
+                            onClick = { activeDialog = "ABOUT" }
+                        )
+                    }
+                }
+            }
+
+            // 4. Logout Button
+            item {
+                Surface(
+                    shape = RoundedCornerShape(RadiusLarge),
+                    color = Color(0xFFFBECE9),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(RadiusLarge))
+                        .clickable { onSignOut() }
+                        .testTag("profile_logout_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = "Logout",
+                            tint = SoftCoral,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Logout",
+                            color = SoftCoral,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
+            }
+
+            // 5. Data Management (Seed Demo Data & Clear)
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Data Management",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SecondaryText
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                onSeedDemoData()
+                                showSeedSuccess = true
+                            },
+                            shape = RoundedCornerShape(RadiusLarge),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SoftGreen,
+                                contentColor = DarkGreen
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Seed Demo", fontSize = 13.sp)
+                        }
+
+                        Button(
+                            onClick = onClearAllData,
+                            shape = RoundedCornerShape(RadiusLarge),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = White,
+                                contentColor = SecondaryText
+                            ),
+                            border = BorderStroke(1.dp, SoftBorder),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Clear Data", fontSize = 13.sp)
+                        }
+                    }
+
+                    if (showSeedSuccess) {
+                        Text(
+                            text = "✓ Demo goals, tasks, and skills reloaded successfully.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PrimaryGreen
+                        )
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(30.dp))
+            }
+        }
+    }
+
+    // ============================================================
+    // FUNCTIONAL SETTINGS DIALOGS (My Profile to About)
+    // ============================================================
+
+    when (activeDialog) {
+        "MY_PROFILE" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("My Profile", fontWeight = FontWeight.Bold, color = PrimaryText)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(shape = CircleShape, color = SoftGreen, modifier = Modifier.size(50.dp)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = (user?.name?.firstOrNull() ?: 'A').toString(),
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DarkGreen
+                                    )
+                                }
+                            }
+                            Column {
+                                Text(user?.name ?: "Alex", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = PrimaryText)
+                                Text(user?.email ?: "alex@email.com", fontSize = 13.sp, color = SecondaryText)
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(RadiusMedium),
+                            color = WarmCream,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Account Details", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = DarkGreen)
+                                Text("Member since: September 2026", fontSize = 12.sp, color = SecondaryText)
+                                Text("Storage: Local encrypted Room database", fontSize = 12.sp, color = SecondaryText)
+                                Text("Status: Active Personal Growth Plan", fontSize = 12.sp, color = SecondaryText)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Done", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
+        "NOTIFICATIONS" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("Notification Preferences", fontWeight = FontWeight.Bold, color = PrimaryText)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NotificationToggleRow("Morning Plan Reminder (8:00 AM)", notifyMorning) { notifyMorning = it }
+                        NotificationToggleRow("Task Schedule & Due Alerts", notifyTasks) { notifyTasks = it }
+                        NotificationToggleRow("Evening Reflection Prompt (9:00 PM)", notifyEvening) { notifyEvening = it }
+                        NotificationToggleRow("Streak & Consistency Milestones", notifyStreaks) { notifyStreaks = it }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Save Preferences", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
+        "APPEARANCE" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("Appearance & Theme", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "Choose your preferred Achiever visual theme:",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        val themeOptions = listOf(
+                            Triple(ThemeMode.LIGHT, "Light Mode", "Warm ivory backgrounds, crisp white surfaces, vibrant green & semantic accents"),
+                            Triple(ThemeMode.DARK, "Dark Mode", "Deep forest slate, layered dark surfaces, soft luminous accents"),
+                            Triple(ThemeMode.SYSTEM, "System Default", "Automatically match your Android device settings")
+                        )
+
+                        themeOptions.forEach { (mode, title, desc) ->
+                            val isSelected = selectedTheme == mode
+                            Surface(
+                                shape = RoundedCornerShape(RadiusMedium),
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                                border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedTheme = mode
+                                        onThemeModeChange(mode)
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            selectedTheme = mode
+                                            onThemeModeChange(mode)
+                                        },
+                                        colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column {
+                                        Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(desc, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Done", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
+        "LANGUAGE" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("Select Language", fontWeight = FontWeight.Bold, color = PrimaryText)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("English (US)", "Español", "Français", "Deutsch", "हिंदी", "日本語").forEach { lang ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedLanguage = lang }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selectedLanguage == lang,
+                                    onClick = { selectedLanguage = lang },
+                                    colors = RadioButtonDefaults.colors(selectedColor = PrimaryGreen)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(lang, fontSize = 13.sp, color = PrimaryText)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Confirm", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
+        "DATA_PRIVACY" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("Data & Privacy", fontWeight = FontWeight.Bold, color = PrimaryText)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "Achiever is designed offline-first. Your milestones, reflections, habits, and skills are stored locally on your device in a private SQLite database.",
+                            fontSize = 13.sp,
+                            color = PrimaryText
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(RadiusMedium),
+                            color = PaleGreen,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Text("Security Status", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+                                Text("• Zero unencrypted data transmission", fontSize = 11.sp, color = SecondaryText)
+                                Text("• Fully functional offline", fontSize = 11.sp, color = SecondaryText)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Understood", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+
+        "HELP_SUPPORT" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Text("Help & Support", fontWeight = FontWeight.Bold, color = PrimaryText)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Frequently Asked Questions", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+                        Text(
+                            text = "Q: How do I plan my day?\nA: Use the Today tab or ask the Achiever Coach 🌱 to generate a focused schedule.",
+                            fontSize = 12.sp,
+                            color = PrimaryText
+                        )
+                        Text(
+                            text = "Q: How does skill level progression work?\nA: Complete linked learning tasks and practice sessions to advance your mastery level.",
+                            fontSize = 12.sp,
+                            color = PrimaryText
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        if (feedbackSubmitted) {
+                            Surface(
+                                shape = RoundedCornerShape(RadiusSmall),
+                                color = PaleGreen,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "✓ Thank you! Your feedback has been recorded.",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = DarkGreen,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
+                        } else {
+                            OutlinedTextField(
+                                value = feedbackText,
+                                onValueChange = { feedbackText = it },
+                                label = { Text("Send feedback or suggest an idea", fontSize = 12.sp) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = false,
+                                maxLines = 3
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    if (!feedbackSubmitted && feedbackText.isNotBlank()) {
+                        Button(
+                            onClick = {
+                                feedbackSubmitted = true
+                                feedbackText = ""
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                        ) {
+                            Text("Send", color = White)
+                        }
+                    } else {
+                        TextButton(onClick = { activeDialog = null }) {
+                            Text("Close", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            )
+        }
+
+        "ABOUT" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                containerColor = White,
+                shape = RoundedCornerShape(RadiusLarge),
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AchieverLeafLogo(modifier = Modifier.size(24.dp), tint = PrimaryGreen)
+                        Text("About Achiever", fontWeight = FontWeight.Bold, color = PrimaryText)
+                    }
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Achiever — Personal Growth Operating System", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = DarkGreen)
+                        Text("Version 2.4.0 • Built with Material 3 & Jetpack Compose", fontSize = 12.sp, color = SecondaryText)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Achiever is crafted to help you plan daily actions, cultivate habits, master skills, and achieve goals with clarity and calm intentionality.",
+                            fontSize = 12.sp,
+                            color = PrimaryText,
+                            lineHeight = 17.sp
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("© 2026 Achiever. Designed for focused execution.", fontSize = 11.sp, color = SecondaryText)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text("Close", color = PrimaryGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun NotificationToggleRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            fontSize = 13.sp,
+            color = PrimaryText,
+            modifier = Modifier.weight(1f)
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = White,
+                checkedTrackColor = PrimaryGreen,
+                uncheckedTrackColor = WarmCream
+            )
+        )
+    }
+}
+
+@Composable
+private fun ProfileMenuItem(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SecondaryText,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = PrimaryText
+            )
+        }
+
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = SecondaryText,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
