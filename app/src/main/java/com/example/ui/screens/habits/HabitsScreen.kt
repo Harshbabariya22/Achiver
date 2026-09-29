@@ -381,18 +381,20 @@ fun HabitsScreen(
 
                                     last7Days.forEach { (dateStr, dayInitial) ->
                                         val isDayDone = completedSet.contains(dateStr)
-                                        val isToday = dateStr == todayDate
+                                        val isPastOrToday = dateStr <= todayDate
+
+                                        val dotBg = when {
+                                            isDayDone -> Color(0xFF2E7D32) // Green
+                                            isPastOrToday -> Color(0xFFE53935) // Red
+                                            else -> MaterialTheme.colorScheme.surfaceVariant
+                                        }
 
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Box(
                                                 modifier = Modifier
                                                     .size(20.dp)
                                                     .clip(CircleShape)
-                                                    .background(
-                                                        if (isDayDone) colors.peach
-                                                        else if (isToday) colors.peachContainer
-                                                        else MaterialTheme.colorScheme.surfaceVariant
-                                                    ),
+                                                    .background(dotBg),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 if (isDayDone) {
@@ -408,8 +410,8 @@ fun HabitsScreen(
                                             Text(
                                                 text = dayInitial,
                                                 fontSize = 9.sp,
-                                                color = if (isToday) colors.peach else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
+                                                color = if (dateStr == todayDate) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontWeight = if (dateStr == todayDate) FontWeight.Bold else FontWeight.Normal
                                             )
                                         }
                                     }

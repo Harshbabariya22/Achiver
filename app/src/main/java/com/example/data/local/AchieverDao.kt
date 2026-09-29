@@ -256,6 +256,9 @@ interface AchieverDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertActivityLogs(logs: List<ActivityLogEntity>)
 
+    @Delete
+    suspend fun deleteActivityLog(log: ActivityLogEntity)
+
     @Query("DELETE FROM activity_logs WHERE userId = :userId")
     suspend fun deleteAllActivityLogsForUser(userId: String)
 

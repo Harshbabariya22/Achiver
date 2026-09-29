@@ -73,6 +73,7 @@ import com.example.ui.components.CategoryBadge
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.SoftCard
 import com.example.ui.components.calmTextFieldColors
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.DarkGreen
 import com.example.ui.theme.DeepCharcoalText
 import com.example.ui.theme.MutedSlateText
@@ -393,14 +394,15 @@ fun StructuredResourceCard(
     val isPdf = resource.resourceType.equals("PDF", ignoreCase = true) || resource.resourceType.equals("BOOK", ignoreCase = true)
     val isDone = resource.isCompleted
 
-    val (badgeText, badgeColor, badgeTextColor, actionButtonText, actionIcon) = when {
-        isVideo -> Quintuple("🎥 VIDEO", SoftSky, SkyBlue, "Watch Video", Icons.Default.PlayCircle)
-        isPdf -> Quintuple("📄 PDF / BOOK", PaleGreen, PrimaryGreen, "Read PDF", Icons.Default.PictureAsPdf)
-        else -> Quintuple("🌐 ARTICLE", SoftYellow, Color(0xFF91661A), "Read Article", Icons.Default.OpenInNew)
+    val colors = AchieverTheme.colors
+    val badgeInfo = when {
+        isVideo -> ResourceBadgeInfo("🎥 VIDEO", colors.skyContainer, colors.sky, "Watch Video", Icons.Default.PlayCircle)
+        isPdf -> ResourceBadgeInfo("📄 PDF / BOOK", colors.emeraldContainer, colors.emerald, "Read PDF", Icons.Default.PictureAsPdf)
+        else -> ResourceBadgeInfo("🌐 ARTICLE", colors.goldContainer, colors.gold, "Read Article", Icons.Default.OpenInNew)
     }
 
     SoftCard(
-        borderColor = if (isDone) SoftBorder else SoftBorder
+        borderColor = if (isDone) colors.border else colors.border
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Top Row: Type Badge + Action Buttons (Edit, Delete, Checkbox)
@@ -411,13 +413,13 @@ fun StructuredResourceCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(RadiusSmall),
-                    color = badgeColor
+                    color = badgeInfo.badgeColor
                 ) {
                     Text(
-                        text = badgeText,
+                        text = badgeInfo.badgeText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = badgeTextColor,
+                        color = badgeInfo.badgeTextColor,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -427,17 +429,17 @@ fun StructuredResourceCard(
                         checked = isDone,
                         onCheckedChange = { onToggleCompleted() },
                         colors = CheckboxDefaults.colors(
-                            checkedColor = PrimaryGreen,
-                            uncheckedColor = SecondaryText
+                            checkedColor = colors.emerald,
+                            uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
 
                     IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit Resource", tint = SecondaryText, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Resource", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     }
 
                     IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = SoftCoral, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = colors.coral, modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -519,10 +521,10 @@ fun StructuredResourceCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(actionIcon, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(badgeInfo.actionIcon, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = actionButtonText,
+                            text = badgeInfo.actionButtonText,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -747,10 +749,10 @@ fun ResourceSummaryChip(
     }
 }
 
-private data class Quintuple<A, B, C, D, E>(
-    val first: A,
-    val second: B,
-    val third: C,
-    val fourth: D,
-    val fifth: E
+private data class ResourceBadgeInfo(
+    val badgeText: String,
+    val badgeColor: Color,
+    val badgeTextColor: Color,
+    val actionButtonText: String,
+    val actionIcon: androidx.compose.ui.graphics.vector.ImageVector
 )

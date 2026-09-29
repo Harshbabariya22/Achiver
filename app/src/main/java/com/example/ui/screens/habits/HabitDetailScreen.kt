@@ -361,25 +361,26 @@ fun HabitDetailScreen(
                                     week.forEach { dateStr ->
                                         val dayNum = dateStr.substringAfterLast("-").toIntOrNull() ?: 1
                                         val isCompleted = completedDatesSet.contains(dateStr)
-                                        val isToday = dateStr == todayDate
+                                        val isPastOrToday = dateStr <= todayDate
+
+                                        val bgColor = when {
+                                            isCompleted -> Color(0xFF2E7D32) // Green
+                                            isPastOrToday -> Color(0xFFE53935) // Red
+                                            else -> WarmCream // Future
+                                        }
 
                                         Box(
                                             modifier = Modifier
                                                 .size(38.dp)
                                                 .clip(RoundedCornerShape(RadiusSmall))
-                                                .background(
-                                                    if (isCompleted) PrimaryGreen
-                                                    else if (isToday) PaleGreen
-                                                    else WarmCream
-                                                )
-                                                .then(if (isToday) Modifier.background(PaleGreen) else Modifier),
+                                                .background(bgColor),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 text = "$dayNum",
                                                 fontSize = 12.sp,
-                                                fontWeight = if (isToday || isCompleted) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (isCompleted) White else if (isToday) DarkGreen else SecondaryText
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isPastOrToday) White else SecondaryText
                                             )
                                         }
                                     }
@@ -394,19 +395,14 @@ fun HabitDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(PrimaryGreen))
+                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(0xFF2E7D32)))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Completed", fontSize = 11.sp, color = SecondaryText)
+                                Text("Completed (Green)", fontSize = 11.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(PaleGreen))
+                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(0xFFE53935)))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Today", fontSize = 11.sp, color = SecondaryText)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(WarmCream))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Skipped", fontSize = 11.sp, color = SecondaryText)
+                                Text("Not Completed (Red)", fontSize = 11.sp, color = SecondaryText, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }

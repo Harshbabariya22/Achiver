@@ -3,6 +3,9 @@ package com.example.ui.screens.experiments
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,14 +66,18 @@ fun ExperimentsScreen(
     onAddObservation: (ExperimentEntity, String) -> Unit,
     onCompleteExperiment: (ExperimentEntity, String, Int) -> Unit,
     onDeleteExperiment: (ExperimentEntity) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onUpdateObservation: (ExperimentEntity, String) -> Unit = { _, _ -> },
+    onDeleteExperiments: (List<ExperimentEntity>) -> Unit = { _ -> }
 ) {
     BackHandler { onBack() }
 
     val colors = AchieverTheme.colors
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedForObservation by remember { mutableStateOf<ExperimentEntity?>(null) }
+    var editingObservationsFor by remember { mutableStateOf<ExperimentEntity?>(null) }
     var selectedForCompletion by remember { mutableStateOf<ExperimentEntity?>(null) }
+    var selectedIds by remember { mutableStateOf(setOf<String>()) }
 
     Column(
         modifier = Modifier
@@ -115,19 +122,39 @@ fun ExperimentsScreen(
                     }
                 }
 
-                Button(
-                    onClick = { showCreateDialog = true },
-                    shape = RoundedCornerShape(RadiusLarge),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("add_experiment_button")
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("New", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (selectedIds.isNotEmpty()) {
+                        Button(
+                            onClick = {
+                                val toDelete = experiments.filter { selectedIds.contains(it.id) }
+                                onDeleteExperiments(toDelete)
+                                selectedIds = emptySet()
+                            },
+                            shape = RoundedCornerShape(RadiusLarge),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text("Delete Selected (${selectedIds.size})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Button(
+                        onClick = { showCreateDialog = true },
+                        shape = RoundedCornerShape(RadiusLarge),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.testTag("add_experiment_button")
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("New", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -198,13 +225,20 @@ fun ExperimentsScreen(
                         }
                     }
 
+                    val isSelected = selectedIds.contains(exp.id)
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                selectedIds = if (isSelected) selectedIds - exp.id else selectedIds + exp.id
+                            },
                         shape = RoundedCornerShape(RadiusLarge),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface
+                        ),
                         border = BorderStroke(
                             1.dp,
-                            if (exp.status == "COMPLETED") colors.green.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            if (isSelected) MaterialTheme.colorScheme.primary else if (exp.status == "COMPLETED") colors.green.copy(alpha = 0.35f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
@@ -214,31 +248,53 @@ fun ExperimentsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = exp.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    androidx.compose.material3.Checkbox(
+                                        checked = isSelected,
+                                        onCheckedChange = { checked ->
+                                            selectedIds = if (checked == true) selectedIds + exp.id else selectedIds - exp.id
+                                        }
                                     )
-                                    Text(
-                                        text = "${exp.durationDays}-Day Experiment • Starts ${exp.startDate}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = exp.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = "${exp.durationDays}-Day Experiment • Starts ${exp.startDate}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
 
-                                Surface(
-                                    shape = RoundedCornerShape(RadiusSmall),
-                                    color = if (exp.status == "COMPLETED") colors.greenContainer else colors.blueContainer
-                                ) {
-                                    Text(
-                                        text = exp.status,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (exp.status == "COMPLETED") colors.green else colors.blue,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                    )
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(RadiusSmall),
+                                        color = if (exp.status == "COMPLETED") colors.greenContainer else colors.blueContainer
+                                    ) {
+                                        Text(
+                                            text = exp.status,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (exp.status == "COMPLETED") colors.green else colors.blue,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { onDeleteExperiment(exp) },
+                                        modifier = Modifier.size(32.dp)
+                                    ) {
+                                        Icon(
+                                            androidx.compose.material.icons.Icons.Default.Delete,
+                                            contentDescription = "Delete Experiment",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
 
@@ -263,15 +319,27 @@ fun ExperimentsScreen(
 
                             if (observationsList.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = "Observations (${observationsList.size}):",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.purple
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Today's Observations (${observationsList.size}):",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.purple
+                                    )
+                                    TextButton(
+                                        onClick = { editingObservationsFor = exp },
+                                        contentPadding = PaddingValues(0.dp)
+                                    ) {
+                                        Text("Edit Observations", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    observationsList.takeLast(2).forEach { obs ->
+                                    observationsList.takeLast(3).forEach { obs ->
                                         Text(
                                             text = "• $obs",
                                             style = MaterialTheme.typography.bodySmall,
@@ -322,7 +390,7 @@ fun ExperimentsScreen(
                                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                                         modifier = Modifier.weight(1f).height(38.dp)
                                     ) {
-                                        Text("Log Observation", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Today Observation", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
 
                                     Button(
@@ -531,6 +599,82 @@ fun ExperimentsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { selectedForCompletion = null }) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        )
+    }
+
+    // Modal Dialog: Edit Observations
+    if (editingObservationsFor != null) {
+        val expToEdit = editingObservationsFor!!
+        val currentObsList = remember(expToEdit.observationsJson) {
+            try {
+                val array = JSONArray(expToEdit.observationsJson)
+                (0 until array.length()).map { array.getString(it) }.toMutableList()
+            } catch (_: Exception) {
+                mutableListOf()
+            }
+        }
+        var editedList by remember { mutableStateOf(currentObsList.toList()) }
+
+        AlertDialog(
+            onDismissRequest = { editingObservationsFor = null },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(RadiusLarge),
+            title = {
+                Text("Edit Observations", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (editedList.isEmpty()) {
+                        Text("No observations logged yet.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        editedList.forEachIndexed { idx, obsText ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedTextField(
+                                    value = obsText,
+                                    onValueChange = { newVal ->
+                                        val mutable = editedList.toMutableList()
+                                        mutable[idx] = newVal
+                                        editedList = mutable
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true
+                                )
+                                IconButton(onClick = {
+                                    val mutable = editedList.toMutableList()
+                                    mutable.removeAt(idx)
+                                    editedList = mutable
+                                }) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete observation", tint = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val arr = JSONArray()
+                        editedList.filter { it.isNotBlank() }.forEach { arr.put(it) }
+                        onUpdateObservation(expToEdit, arr.toString())
+                        editingObservationsFor = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Text("Save Observations")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingObservationsFor = null }) {
                     Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

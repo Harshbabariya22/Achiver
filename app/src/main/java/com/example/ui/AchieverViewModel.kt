@@ -115,10 +115,11 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
     }
 
     // ----------------- USER SESSION -----------------
+    private val appPrefs = application.getSharedPreferences("achiever_app_prefs", Context.MODE_PRIVATE)
     private val _currentUserId = MutableStateFlow("user_alex")
     val currentUserId: StateFlow<String> = _currentUserId.asStateFlow()
 
-    private val _isAuthenticated = MutableStateFlow(true)
+    private val _isAuthenticated = MutableStateFlow(appPrefs.getBoolean("onboarding_completed", false))
     val isAuthenticated: StateFlow<Boolean> = _isAuthenticated.asStateFlow()
 
     val currentUser: StateFlow<UserEntity?> = _currentUserId.flatMapLatest { userId ->
@@ -385,27 +386,21 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
     val isAiLoading: StateFlow<Boolean> = _isAiLoading.asStateFlow()
 
     init {
-        // Initial setup for current user
+        // Initial setup for fresh application start (no demo data)
         viewModelScope.launch {
             val user = repository.getUser(_currentUserId.value)
             if (user == null) {
                 val newUser = UserEntity(
                     id = _currentUserId.value,
-                    name = "Alex Vance",
-                    email = "alex@achiever.app",
-                    dateOfBirth = "1998-05-14",
-                    timezone = "America/New_York",
-                    isOnboarded = true,
-                    focusAreas = "Career,Education,Health",
-                    currentStreak = 7
+                    name = "My Profile",
+                    email = "user@achiever.app",
+                    dateOfBirth = "",
+                    timezone = "",
+                    isOnboarded = false,
+                    focusAreas = "",
+                    currentStreak = 0
                 )
                 repository.insertOrUpdateUser(newUser)
-                repository.seedDemoData(_currentUserId.value)
-            } else {
-                val existingLogs = repository.getAllActivityLogs(_currentUserId.value)
-                if (existingLogs.isEmpty()) {
-                    repository.seedDemoData(_currentUserId.value)
-                }
             }
         }
     }
@@ -468,10 +463,10 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
                     currentStreak = 1
                 )
                 repository.insertOrUpdateUser(user)
-                repository.seedDemoData(newId)
                 _currentUserId.value = newId
             }
             _isAuthenticated.value = true
+            appPrefs.edit().putBoolean("onboarding_completed", true).apply()
         }
     }
 
@@ -497,11 +492,30 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
                 )
                 repository.insertGoal(goal)
             }
+            _isAuthenticated.value = true
+            appPrefs.edit().putBoolean("onboarding_completed", true).apply()
         }
     }
 
     fun signOut() {
         _isAuthenticated.value = false
+        appPrefs.edit().putBoolean("onboarding_completed", false).apply()
+    }
+
+    fun updateUserProfile(name: String, email: String, visionStatement: String) {
+        viewModelScope.launch {
+            val userId = _currentUserId.value
+            val user = repository.getUser(userId)
+            if (user != null) {
+                val updated = user.copy(
+                    name = name.trim(),
+                    email = email.trim(),
+                    focusAreas = visionStatement.trim(),
+                    updatedAt = System.currentTimeMillis()
+                )
+                repository.insertOrUpdateUser(updated)
+            }
+        }
     }
 
     // ----------------- TASK ACTIONS -----------------
@@ -600,6 +614,46 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun deleteTasks(tasksList: List<TaskEntity>) {
+        viewModelScope.launch {
+            tasksList.forEach { repository.deleteTask(it) }
+        }
+    }
+
+    fun createEvent(
+        title: String,
+        description: String = "",
+        date: String = todayDate,
+        startTime: String = "",
+        endTime: String = "",
+        category: String = "Meeting"
+    ) {
+        viewModelScope.launch {
+            val event = EventEntity(
+                userId = _currentUserId.value,
+                title = title.trim(),
+                description = description.trim(),
+                date = date,
+                startTime = startTime,
+                endTime = endTime,
+                category = category
+            )
+            repository.insertEvent(event)
+        }
+    }
+
+    fun deleteEvent(event: EventEntity) {
+        viewModelScope.launch {
+            repository.deleteEvent(event)
+        }
+    }
+
+    fun deleteEvents(eventsList: List<EventEntity>) {
+        viewModelScope.launch {
+            eventsList.forEach { repository.deleteEvent(it) }
+        }
+    }
+
     // ----------------- GOAL ACTIONS -----------------
     fun createGoal(
         title: String,
@@ -676,6 +730,18 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private fun parseDurationMinutes(durationStr: String): Int {
+        val lower = durationStr.lowercase()
+        return when {
+            lower.contains("min") -> lower.filter { it.isDigit() }.toIntOrNull() ?: 30
+            lower.contains("hour") || lower.contains("hr") -> {
+                val num = lower.filter { it.isDigit() || it == '.' }.toIntOrNull() ?: 1
+                num * 60
+            }
+            else -> 30
+        }
+    }
+
     fun addSkillActivity(skillId: String, title: String, activityType: String = "PRACTICE", estimatedDuration: String = "1 hour") {
         viewModelScope.launch {
             val activity = SkillActivityEntity(
@@ -687,6 +753,23 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
                 estimatedDuration = estimatedDuration
             )
             repository.insertSkillActivity(activity)
+
+            // Auto-create associated task for today's schedule
+            val skill = repository.getSkillById(skillId)
+            val skillName = skill?.name ?: "Skill"
+
+            val task = TaskEntity(
+                userId = _currentUserId.value,
+                title = "${title.trim()} ($skillName)",
+                description = "Skill Learning Activity ($activityType) - $estimatedDuration",
+                scheduledDate = todayDate,
+                priority = TaskPriority.MEDIUM.name,
+                status = TaskStatus.NOT_STARTED.name,
+                skillId = skillId,
+                estimatedDurationMinutes = parseDurationMinutes(estimatedDuration),
+                taskType = "Skill Practice"
+            )
+            repository.insertTask(task)
         }
     }
 
@@ -702,6 +785,18 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
     fun deleteSkillActivity(activity: SkillActivityEntity) {
         viewModelScope.launch {
             repository.deleteSkillActivity(activity)
+        }
+    }
+
+    fun updateSkillActivity(activity: SkillActivityEntity, title: String, activityType: String, estimatedDuration: String) {
+        viewModelScope.launch {
+            val updated = activity.copy(
+                title = title.trim(),
+                activityType = activityType,
+                estimatedDuration = estimatedDuration,
+                updatedAt = System.currentTimeMillis()
+            )
+            repository.updateSkillActivity(updated)
         }
     }
 
@@ -771,12 +866,6 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
             )
             repository.insertEvent(event)
             closeQuickAdd()
-        }
-    }
-
-    fun deleteEvent(event: EventEntity) {
-        viewModelScope.launch {
-            repository.deleteEvent(event)
         }
     }
 
@@ -935,6 +1024,9 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
 
     fun acceptAiSkillRoadmap(skillId: String, items: List<AiSkillRoadmapItem>) {
         viewModelScope.launch {
+            val skill = repository.getSkillById(skillId)
+            val skillName = skill?.name ?: "Skill"
+
             val activities = items.map { item ->
                 SkillActivityEntity(
                     skillId = skillId,
@@ -947,6 +1039,22 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             repository.insertSkillActivities(activities)
+
+            items.forEach { item ->
+                val task = TaskEntity(
+                    userId = _currentUserId.value,
+                    title = "${item.stepTitle} ($skillName)",
+                    description = item.description,
+                    scheduledDate = todayDate,
+                    priority = TaskPriority.MEDIUM.name,
+                    status = TaskStatus.NOT_STARTED.name,
+                    skillId = skillId,
+                    estimatedDurationMinutes = item.estimatedHours * 60,
+                    taskType = "Skill Practice"
+                )
+                repository.insertTask(task)
+            }
+
             _aiSkillRoadmap.value = emptyList()
         }
     }
@@ -1064,6 +1172,19 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateExperimentObservations(experiment: ExperimentEntity, newObservationsJson: String) {
+        viewModelScope.launch {
+            val updated = experiment.copy(observationsJson = newObservationsJson)
+            repository.updateExperiment(updated)
+        }
+    }
+
+    fun deleteExperiments(experiments: List<ExperimentEntity>) {
+        viewModelScope.launch {
+            experiments.forEach { repository.deleteExperiment(it) }
+        }
+    }
+
     // ----------------- NOTIFICATIONS -----------------
     fun markAllNotificationsRead() {
         viewModelScope.launch {
@@ -1077,6 +1198,52 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun triggerReminder(type: String, title: String, message: String) {
+        viewModelScope.launch {
+            repository.insertNotification(
+                NotificationItemEntity(
+                    userId = _currentUserId.value,
+                    type = type,
+                    title = title,
+                    message = message,
+                    scheduledAt = System.currentTimeMillis()
+                )
+            )
+        }
+    }
+
+    fun triggerMorningReminder() {
+        triggerReminder(
+            type = "MORNING",
+            title = "☀️ Morning Hustle Kick-off",
+            message = "Start your hustle! Review today's priorities, lock in your daily goals, and step into greatness."
+        )
+    }
+
+    fun triggerEveningReminder() {
+        triggerReminder(
+            type = "EVENING",
+            title = "🌙 Evening Task Completion Alert",
+            message = "Evening check-in: Review your pending tasks and complete remaining action items before tonight."
+        )
+    }
+
+    fun triggerEndOfDayReminder() {
+        triggerReminder(
+            type = "PLANNING",
+            title = "📝 End of Day Planning & Review",
+            message = "Plan tomorrow's task list and write your daily reflection to maintain unstoppable momentum."
+        )
+    }
+
+    fun triggerIntradayNudge() {
+        triggerReminder(
+            type = "NUDGE",
+            title = "⚡ Intraday Focus Nudge",
+            message = "Stay on track! Check your task queue, take a breath, and complete your active focus blocks."
+        )
+    }
+
     // ----------------- DEMO / DATA MANAGEMENT -----------------
     fun resetDemoData() {
         viewModelScope.launch {
@@ -1087,6 +1254,42 @@ class AchieverViewModel(application: Application) : AndroidViewModel(application
     fun clearAllData() {
         viewModelScope.launch {
             repository.clearAllData(_currentUserId.value)
+        }
+    }
+
+    fun deleteGoals(goals: List<GoalEntity>) {
+        viewModelScope.launch {
+            goals.forEach { repository.deleteGoal(it) }
+        }
+    }
+
+    fun deleteHabits(habits: List<HabitEntity>) {
+        viewModelScope.launch {
+            habits.forEach { repository.deleteHabit(it) }
+        }
+    }
+
+    fun deleteSkills(skills: List<SkillEntity>) {
+        viewModelScope.launch {
+            skills.forEach { repository.deleteSkill(it) }
+        }
+    }
+
+    fun deleteResources(resources: List<ResourceEntity>) {
+        viewModelScope.launch {
+            resources.forEach { repository.deleteResource(it) }
+        }
+    }
+
+    fun deleteSkillActivities(activities: List<SkillActivityEntity>) {
+        viewModelScope.launch {
+            activities.forEach { repository.deleteSkillActivity(it) }
+        }
+    }
+
+    fun deleteActivityLogs(logs: List<ActivityLogEntity>) {
+        viewModelScope.launch {
+            logs.forEach { repository.deleteActivityLog(it) }
         }
     }
 }

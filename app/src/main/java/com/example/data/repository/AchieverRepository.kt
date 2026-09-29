@@ -51,6 +51,7 @@ class AchieverRepository(private val dao: AchieverDao) {
     suspend fun getAllActivityLogs(userId: String): List<ActivityLogEntity> = dao.getAllActivityLogs(userId)
     suspend fun insertActivityLog(log: ActivityLogEntity) = dao.insertActivityLog(log)
     suspend fun insertActivityLogs(logs: List<ActivityLogEntity>) = dao.insertActivityLogs(logs)
+    suspend fun deleteActivityLog(log: ActivityLogEntity) = dao.deleteActivityLog(log)
 
     suspend fun logActivity(
         userId: String,

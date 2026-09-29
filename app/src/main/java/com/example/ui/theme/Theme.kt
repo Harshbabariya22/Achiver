@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode {
@@ -76,17 +75,17 @@ val LocalAchieverColors = staticCompositionLocalOf { AchieverColors() }
 
 private val DarkColorScheme = darkColorScheme(
     primary = IndigoLight,
-    onPrimary = Color(0xFF090D16),
+    onPrimary = Color.White, // Crisp 100% white on Electric Indigo
     primaryContainer = IndigoDarkContainer,
     onPrimaryContainer = IndigoOnDarkContainer,
     
     secondary = CyanLight,
-    onSecondary = Color(0xFF090D16),
+    onSecondary = Color.White,
     secondaryContainer = CyanDarkContainer,
     onSecondaryContainer = CyanOnDarkContainer,
     
     tertiary = IrisLight,
-    onTertiary = Color(0xFF090D16),
+    onTertiary = Color.White,
     tertiaryContainer = IrisDarkContainer,
     onTertiaryContainer = IrisOnDarkContainer,
     
@@ -103,7 +102,7 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = FoundationDarkSecondarySurface,
     
     error = CoralLight,
-    onError = Color(0xFF090D16),
+    onError = Color.White,
     errorContainer = CoralDarkContainer,
     onErrorContainer = CoralOnDarkContainer
 )
@@ -164,17 +163,17 @@ fun AchieverTheme(
     val customColors = if (darkTheme) {
         AchieverColors(
             primary = IndigoLight,
-            onPrimary = Color(0xFF090D16),
+            onPrimary = Color.White,
             primaryContainer = IndigoDarkContainer,
             onPrimaryContainer = IndigoOnDarkContainer,
             
             secondary = CyanLight,
-            onSecondary = Color(0xFF090D16),
+            onSecondary = Color.White,
             secondaryContainer = CyanDarkContainer,
             onSecondaryContainer = CyanOnDarkContainer,
             
             tertiary = IrisLight,
-            onTertiary = Color(0xFF090D16),
+            onTertiary = Color.White,
             tertiaryContainer = IrisDarkContainer,
             onTertiaryContainer = IrisOnDarkContainer,
             

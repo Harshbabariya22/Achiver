@@ -81,6 +81,7 @@ import com.example.ui.components.DetailedAddGoalDialog
 import com.example.ui.components.DetailedAddSkillDialog
 import com.example.ui.components.DetailedAddActivityDialog
 import com.example.ui.components.DetailedAddHabitDialog
+import com.example.ui.components.StoragePermissionDialog
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -92,6 +93,7 @@ import com.example.ui.screens.activity.ActivityScreen
 import com.example.ui.screens.aicoach.AiCoachScreen
 import com.example.ui.screens.analytics.AnalyticsScreen
 import com.example.ui.screens.auth.AuthScreen
+import com.example.ui.screens.auth.AppSecurityUnlockScreen
 import com.example.ui.screens.calendar.CalendarScreen
 import com.example.ui.screens.dashboard.DashboardScreen
 import com.example.ui.screens.experiments.ExperimentsScreen
@@ -115,6 +117,40 @@ fun AchieverApp(viewModel: AchieverViewModel) {
     val isAuthenticated by viewModel.isAuthenticated.collectAsState()
     val currentUser by viewModel.currentUser.collectAsState()
     val currentScreen by viewModel.currentScreen.collectAsState()
+
+    // Runtime permission for notifications when entering home page
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val appPrefs = remember { context.getSharedPreferences("achiever_app_prefs", android.content.Context.MODE_PRIVATE) }
+    var showStorageDialog by remember { mutableStateOf(!appPrefs.getBoolean("storage_dialog_shown", false)) }
+
+    if (showStorageDialog) {
+        StoragePermissionDialog(
+            onDismiss = {
+                appPrefs.edit().putBoolean("storage_dialog_shown", true).apply()
+                showStorageDialog = false
+            },
+            onGrant = {
+                appPrefs.edit().putBoolean("storage_dialog_shown", true).apply()
+                showStorageDialog = false
+            }
+        )
+    }
+
+    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { _ -> }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     // Data streams
     val goals by viewModel.goals.collectAsState()
@@ -165,12 +201,22 @@ fun AchieverApp(viewModel: AchieverViewModel) {
     val configuration = LocalConfiguration.current
     val isTabletOrExpanded = configuration.screenWidthDp >= 600
 
+    var isUnlocked by remember { mutableStateOf(false) }
+
     if (!isAuthenticated) {
         AuthScreen(
             onSignIn = { email, name -> viewModel.signIn(email, name) },
             onCompleteOnboarding = { name, areas, firstGoal, date ->
                 viewModel.completeOnboarding(name, areas, firstGoal, date)
+                isUnlocked = true
             }
+        )
+        return
+    }
+
+    if (!isUnlocked) {
+        AppSecurityUnlockScreen(
+            onUnlocked = { isUnlocked = true }
         )
         return
     }
@@ -301,15 +347,6 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                                 },
                                 leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 modifier = Modifier.testTag("nav_item_more_achievements")
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Notifications", color = MaterialTheme.colorScheme.onSurface) },
-                                onClick = {
-                                    showMoreMenu = false
-                                    viewModel.navigateTo(AppScreen.Notifications)
-                                },
-                                leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                                modifier = Modifier.testTag("nav_item_more_notifications")
                             )
                             DropdownMenuItem(
                                 text = { Text("Activity & History", color = MaterialTheme.colorScheme.onSurface) },
@@ -514,6 +551,7 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             onSetStatus = { task, status -> viewModel.setTaskStatus(task, status) },
                             onReschedule = { task, newDate -> viewModel.rescheduleTask(task, newDate) },
                             onDeleteTask = { task -> viewModel.deleteTask(task) },
+                            onDeleteTasks = { ts -> viewModel.deleteTasks(ts) },
                             onUpdateTask = { task -> viewModel.updateTask(task) },
                             onAddTask = { viewModel.openAddTask() },
                             onAddSimpleTask = { title ->
@@ -530,7 +568,8 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             onSelectGoal = { goalId -> viewModel.navigateTo(AppScreen.GoalDetail(goalId)) },
                             onAddGoal = { viewModel.openAddGoal() },
                             onOpenAiPlanner = { showAiGoalSheet = true },
-                            onUpdateGoal = { g -> viewModel.updateGoal(g) }
+                            onUpdateGoal = { g -> viewModel.updateGoal(g) },
+                            onDeleteGoals = { gs -> viewModel.deleteGoals(gs) }
                         )
                     }
 
@@ -541,17 +580,24 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             tasks = tasks,
                             resources = resources,
                             onToggleTask = { task, done -> viewModel.toggleTaskComplete(task, done) },
-                            onAddChildGoal = { parentId ->
+                            onAddChildGoal = { parentId, title, goalType, category, targetDate, progress, description ->
                                 viewModel.createGoal(
-                                    title = "Sub-Goal Milestone",
-                                    goalType = GoalType.MONTHLY,
-                                    parentGoalId = parentId
+                                    title = title,
+                                    description = description,
+                                    category = category,
+                                    goalType = goalType,
+                                    parentGoalId = parentId,
+                                    targetDate = targetDate
                                 )
                             },
-                            onAddTaskForGoal = { goalId ->
+                            onAddTaskForGoal = { goalId, title, desc, date, priority, duration ->
                                 viewModel.createTask(
-                                    title = "Targeted Goal Action",
-                                    goalId = goalId
+                                    title = title,
+                                    description = desc,
+                                    scheduledDate = date,
+                                    priority = priority,
+                                    goalId = goalId,
+                                    estimatedDurationMinutes = duration
                                 )
                             },
                             onDeleteGoal = { g -> viewModel.deleteGoal(g) },
@@ -582,6 +628,7 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             isAiLoading = isAiLoading,
                             onToggleActivity = { act, done -> viewModel.toggleSkillActivity(act, done) },
                             onAddActivity = { sId, title, type, dur -> viewModel.addSkillActivity(sId, title, type, dur) },
+                            onUpdateActivity = { act, t, type, dur -> viewModel.updateSkillActivity(act, t, type, dur) },
                             onDeleteActivity = { act -> viewModel.deleteSkillActivity(act) },
                             onRequestAiRoadmap = { sName -> viewModel.requestAiSkillRoadmap(sName) },
                             onAcceptAiRoadmap = { sId, items -> viewModel.acceptAiSkillRoadmap(sId, items) },
@@ -616,12 +663,37 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             activityLogs = activityLogs,
                             todayDate = viewModel.todayDate,
                             onToggleTask = { task, done -> viewModel.toggleTaskComplete(task, done) },
-                            onAddTaskForDate = { date ->
-                                viewModel.createTask(title = "Scheduled Action", scheduledDate = date)
+                            onAddTaskForDate = { date -> viewModel.createTask(title = "Scheduled Action", scheduledDate = date) },
+                            onAddEventForDate = { date -> viewModel.createEvent(title = "Calendar Event", date = date) },
+                            onSaveTask = { title, desc, date, priority, duration ->
+                                viewModel.createTask(
+                                    title = title,
+                                    description = desc,
+                                    scheduledDate = date,
+                                    priority = try { TaskPriority.valueOf(priority.uppercase()) } catch (_: Exception) { TaskPriority.MEDIUM },
+                                    estimatedDurationMinutes = duration
+                                )
                             },
-                            onAddEventForDate = { date ->
-                                viewModel.createEvent(title = "Calendar Event", date = date)
-                            }
+                            onSaveEvent = { title, desc, date, time, category ->
+                                viewModel.createEvent(
+                                    title = title,
+                                    description = desc,
+                                    date = date,
+                                    startTime = time,
+                                    category = category
+                                )
+                            },
+                            onSaveHabit = { title, iconEmoji, category ->
+                                viewModel.createHabit(
+                                    title = title,
+                                    emoji = iconEmoji,
+                                    category = category
+                                )
+                            },
+                            onDeleteTask = { t -> viewModel.deleteTask(t) },
+                            onDeleteEvent = { e -> viewModel.deleteEvent(e) },
+                            onDeleteTasks = { ts -> viewModel.deleteTasks(ts) },
+                            onDeleteEvents = { es -> viewModel.deleteEvents(es) }
                         )
                     }
 
@@ -659,7 +731,8 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             onSeedDemoData = { viewModel.resetDemoData() },
                             onClearAllData = { viewModel.clearAllData() },
                             onSignOut = { viewModel.signOut() },
-                            onOpenCalendar = { viewModel.navigateTo(AppScreen.Calendar) }
+                            onOpenCalendar = { viewModel.navigateTo(AppScreen.Calendar) },
+                            onUpdateProfile = { name, email, vision -> viewModel.updateUserProfile(name, email, vision) }
                         )
                     }
 
@@ -758,6 +831,8 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             onAddObservation = { exp, note -> viewModel.addExperimentObservation(exp, note) },
                             onCompleteExperiment = { exp, conc, rat -> viewModel.completeExperiment(exp, conc, rat) },
                             onDeleteExperiment = { viewModel.deleteExperiment(it) },
+                            onUpdateObservation = { exp, newJson -> viewModel.updateExperimentObservations(exp, newJson) },
+                            onDeleteExperiments = { exps -> viewModel.deleteExperiments(exps) },
                             onBack = { viewModel.navigateBack() }
                         )
                     }
@@ -774,6 +849,10 @@ fun AchieverApp(viewModel: AchieverViewModel) {
                             notifications = notifications,
                             onMarkAllRead = { viewModel.markAllNotificationsRead() },
                             onClearAll = { viewModel.clearNotifications() },
+                            onTriggerMorning = { viewModel.triggerMorningReminder() },
+                            onTriggerEvening = { viewModel.triggerEveningReminder() },
+                            onTriggerEndOfDay = { viewModel.triggerEndOfDayReminder() },
+                            onTriggerNudge = { viewModel.triggerIntradayNudge() },
                             onBack = { viewModel.navigateBack() }
                         )
                     }

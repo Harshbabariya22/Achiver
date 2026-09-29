@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,17 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.SkyBlue
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.SoftSky
-import com.example.ui.theme.SoftSunrise
-import com.example.ui.theme.SoftYellow
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.AchieverTheme
 
 // ============================================================
 // ACHIEVER NATURAL GROWTH — VECTOR NATURE ILLUSTRATIONS
@@ -39,8 +30,9 @@ import com.example.ui.theme.WarmIvory
 @Composable
 fun AchieverLeafLogo(
     modifier: Modifier = Modifier.size(64.dp),
-    tint: Color = PrimaryGreen
+    tint: Color = Color.Unspecified
 ) {
+    val effectiveTint = if (tint != Color.Unspecified) tint else MaterialTheme.colorScheme.primary
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -52,7 +44,7 @@ fun AchieverLeafLogo(
         }
         drawPath(
             path = stemPath,
-            color = tint,
+            color = effectiveTint,
             style = Stroke(width = w * 0.06f, cap = StrokeCap.Round)
         )
 
@@ -66,7 +58,7 @@ fun AchieverLeafLogo(
         drawPath(
             path = rightLeaf,
             brush = Brush.linearGradient(
-                colors = listOf(tint, tint.copy(alpha = 0.85f)),
+                colors = listOf(effectiveTint, effectiveTint.copy(alpha = 0.85f)),
                 start = Offset(w * 0.46f, h * 0.45f),
                 end = Offset(w * 0.88f, h * 0.12f)
             ),
@@ -82,7 +74,7 @@ fun AchieverLeafLogo(
         }
         drawPath(
             path = leftLeaf,
-            color = tint.copy(alpha = 0.80f),
+            color = effectiveTint.copy(alpha = 0.80f),
             style = Fill
         )
     }
@@ -95,14 +87,21 @@ fun AchieverLeafLogo(
 fun SereneMountainLandscape(
     modifier: Modifier = Modifier
 ) {
+    val colors = AchieverTheme.colors
+    val skyBg = MaterialTheme.colorScheme.surfaceVariant
+    val sunColor = colors.gold
+    val mountainFar = colors.secondary.copy(alpha = 0.45f)
+    val mountainMid = colors.primary.copy(alpha = 0.60f)
+    val ridgeFore = colors.primary.copy(alpha = 0.90f)
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
 
-        // 1. Soft Warm Sunrise Sky
+        // 1. Sky Gradient
         drawRect(
             brush = Brush.verticalGradient(
-                colors = listOf(SoftYellow.copy(alpha = 0.6f), WarmCream, WarmIvory),
+                colors = listOf(sunColor.copy(alpha = 0.25f), skyBg.copy(alpha = 0.6f), skyBg),
                 startY = 0f,
                 endY = h
             )
@@ -110,7 +109,7 @@ fun SereneMountainLandscape(
 
         // 2. Rising Sun
         drawCircle(
-            color = SoftSunrise.copy(alpha = 0.7f),
+            color = sunColor.copy(alpha = 0.6f),
             radius = w * 0.22f,
             center = Offset(w * 0.5f, h * 0.38f)
         )
@@ -126,11 +125,11 @@ fun SereneMountainLandscape(
         }
         drawPath(
             path = distantMountain,
-            color = SoftSky.copy(alpha = 0.75f),
+            color = mountainFar,
             style = Fill
         )
 
-        // 4. Midground Soft Sage Hills
+        // 4. Midground Hills
         val midHills = Path().apply {
             moveTo(0f, h * 0.62f)
             cubicTo(w * 0.30f, h * 0.56f, w * 0.50f, h * 0.68f, w * 0.75f, h * 0.58f)
@@ -141,11 +140,11 @@ fun SereneMountainLandscape(
         }
         drawPath(
             path = midHills,
-            color = SoftGreen,
+            color = mountainMid,
             style = Fill
         )
 
-        // 5. Foreground Forest Ridge
+        // 5. Foreground Ridge
         val foreHills = Path().apply {
             moveTo(0f, h * 0.74f)
             cubicTo(w * 0.20f, h * 0.68f, w * 0.45f, h * 0.76f, w * 0.65f, h * 0.70f)
@@ -156,15 +155,15 @@ fun SereneMountainLandscape(
         }
         drawPath(
             path = foreHills,
-            color = DarkGreen.copy(alpha = 0.85f),
+            color = ridgeFore,
             style = Fill
         )
 
         // 6. Silhouette Pine Trees
-        drawPineTree(Offset(w * 0.12f, h * 0.70f), w * 0.08f, h * 0.16f, DarkGreen)
-        drawPineTree(Offset(w * 0.18f, h * 0.72f), w * 0.06f, h * 0.13f, DarkGreen)
-        drawPineTree(Offset(w * 0.82f, h * 0.68f), w * 0.09f, h * 0.18f, DarkGreen)
-        drawPineTree(Offset(w * 0.88f, h * 0.71f), w * 0.07f, h * 0.14f, DarkGreen)
+        drawPineTree(Offset(w * 0.12f, h * 0.70f), w * 0.08f, h * 0.16f, ridgeFore)
+        drawPineTree(Offset(w * 0.18f, h * 0.72f), w * 0.06f, h * 0.13f, ridgeFore)
+        drawPineTree(Offset(w * 0.82f, h * 0.68f), w * 0.09f, h * 0.18f, ridgeFore)
+        drawPineTree(Offset(w * 0.88f, h * 0.71f), w * 0.07f, h * 0.14f, ridgeFore)
     }
 }
 
@@ -175,95 +174,136 @@ fun SereneMountainLandscape(
 fun HikerPeacefulIllustration(
     modifier: Modifier = Modifier
 ) {
+    val colors = AchieverTheme.colors
+    val skyBg = MaterialTheme.colorScheme.surfaceVariant
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val sunColor = colors.gold
+    val mountainFar = colors.secondary.copy(alpha = 0.45f)
+    val mountainMid = colors.primary.copy(alpha = 0.65f)
+    val ridgeFore = colors.primary.copy(alpha = 0.95f)
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
 
-        // Sky & Sunrise Glow
+        // 1. Sky Gradient
         drawRect(
             brush = Brush.verticalGradient(
-                colors = listOf(SoftYellow.copy(alpha = 0.5f), WarmCream, WarmIvory),
+                colors = listOf(sunColor.copy(alpha = 0.25f), skyBg.copy(alpha = 0.6f), skyBg),
                 startY = 0f,
                 endY = h
             )
         )
 
-        // Warm sun
+        // 2. Sun Glow
         drawCircle(
-            color = SoftSunrise.copy(alpha = 0.8f),
-            radius = w * 0.20f,
-            center = Offset(w * 0.72f, h * 0.28f)
+            color = sunColor.copy(alpha = 0.5f),
+            radius = w * 0.25f,
+            center = Offset(w * 0.65f, h * 0.30f)
         )
 
-        // Rolling Valley
-        val valley = Path().apply {
-            moveTo(0f, h * 0.58f)
-            cubicTo(w * 0.35f, h * 0.48f, w * 0.65f, h * 0.55f, w, h * 0.48f)
+        // 3. Valley Mountain Layer
+        val valleyMountain = Path().apply {
+            moveTo(0f, h * 0.45f)
+            cubicTo(w * 0.35f, h * 0.32f, w * 0.55f, h * 0.40f, w, h * 0.28f)
             lineTo(w, h)
             lineTo(0f, h)
             close()
         }
-        drawPath(path = valley, color = SoftGreen.copy(alpha = 0.85f))
+        drawPath(
+            path = valleyMountain,
+            color = mountainFar,
+            style = Fill
+        )
 
-        // Foreground Rock Cliff where the hiker sits
-        val cliff = Path().apply {
-            moveTo(0f, h * 0.45f)
-            cubicTo(w * 0.25f, h * 0.46f, w * 0.42f, h * 0.56f, w * 0.52f, h * 0.68f)
-            cubicTo(w * 0.56f, h * 0.74f, w * 0.58f, h * 0.85f, w * 0.58f, h)
+        // 4. Overlook Cliff
+        val cliffPath = Path().apply {
+            moveTo(0f, h * 0.52f)
+            cubicTo(w * 0.30f, h * 0.55f, w * 0.48f, h * 0.62f, w * 0.60f, h * 0.72f)
+            lineTo(w * 0.52f, h)
             lineTo(0f, h)
             close()
         }
-        drawPath(path = cliff, color = DarkGreen)
+        drawPath(
+            path = cliffPath,
+            color = mountainMid,
+            style = Fill
+        )
 
-        // Seated Hiker Silhouette
-        val hikerCenter = Offset(w * 0.34f, h * 0.45f)
+        // 5. Right Foreground Slope
+        val rightSlope = Path().apply {
+            moveTo(w * 0.45f, h)
+            cubicTo(w * 0.65f, h * 0.85f, w * 0.80f, h * 0.78f, w, h * 0.72f)
+            lineTo(w, h)
+            close()
+        }
+        drawPath(
+            path = rightSlope,
+            color = ridgeFore,
+            style = Fill
+        )
+
+        // 6. Silhouette Hiker on Cliff Edge
+        val hikerCenter = Offset(w * 0.42f, h * 0.54f)
+        val hikerScale = w * 0.05f
+
         // Head
         drawCircle(
-            color = Color(0xFF2A231C),
-            radius = w * 0.035f,
-            center = Offset(hikerCenter.x, hikerCenter.y - h * 0.08f)
+            color = onSurfaceColor,
+            radius = hikerScale * 0.45f,
+            center = Offset(hikerCenter.x, hikerCenter.y - hikerScale * 1.5f)
         )
-        // Torso / Backpack
-        val body = Path().apply {
-            moveTo(hikerCenter.x - w * 0.03f, hikerCenter.y - h * 0.045f)
-            lineTo(hikerCenter.x + w * 0.04f, hikerCenter.y - h * 0.04f)
-            lineTo(hikerCenter.x + w * 0.05f, hikerCenter.y + h * 0.02f)
-            lineTo(hikerCenter.x - w * 0.04f, hikerCenter.y + h * 0.02f)
+        // Body / Torso
+        val torso = Path().apply {
+            moveTo(hikerCenter.x - hikerScale * 0.5f, hikerCenter.y - hikerScale * 0.9f)
+            lineTo(hikerCenter.x + hikerScale * 0.5f, hikerCenter.y - hikerScale * 0.9f)
+            lineTo(hikerCenter.x + hikerScale * 0.4f, hikerCenter.y + hikerScale * 0.3f)
+            lineTo(hikerCenter.x - hikerScale * 0.4f, hikerCenter.y + hikerScale * 0.3f)
             close()
         }
-        drawPath(path = body, color = Color(0xFF384A3E))
-
-        // Seated legs
-        val legs = Path().apply {
-            moveTo(hikerCenter.x - w * 0.02f, hikerCenter.y + h * 0.02f)
-            lineTo(hikerCenter.x + w * 0.08f, hikerCenter.y + h * 0.04f)
-            lineTo(hikerCenter.x + w * 0.09f, hikerCenter.y + h * 0.09f)
-            lineTo(hikerCenter.x + w * 0.06f, hikerCenter.y + h * 0.09f)
-            lineTo(hikerCenter.x + w * 0.04f, hikerCenter.y + h * 0.05f)
-            close()
-        }
-        drawPath(path = legs, color = Color(0xFF233228))
-
-        // Backpack on back
-        drawCircle(
-            color = Color(0xFF4A6856),
-            radius = w * 0.04f,
-            center = Offset(hikerCenter.x - w * 0.035f, hikerCenter.y - h * 0.02f)
+        drawPath(path = torso, color = onSurfaceColor, style = Fill)
+        // Backpack
+        drawRoundRect(
+            color = colors.coral,
+            topLeft = Offset(hikerCenter.x - hikerScale * 0.9f, hikerCenter.y - hikerScale * 0.85f),
+            size = Size(hikerScale * 0.55f, hikerScale * 0.9f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f)
+        )
+        // Legs
+        drawLine(
+            color = onSurfaceColor,
+            start = Offset(hikerCenter.x - hikerScale * 0.25f, hikerCenter.y + hikerScale * 0.3f),
+            end = Offset(hikerCenter.x - hikerScale * 0.35f, hikerCenter.y + hikerScale * 1.4f),
+            strokeWidth = hikerScale * 0.35f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = onSurfaceColor,
+            start = Offset(hikerCenter.x + hikerScale * 0.25f, hikerCenter.y + hikerScale * 0.3f),
+            end = Offset(hikerCenter.x + hikerScale * 0.35f, hikerCenter.y + hikerScale * 1.4f),
+            strokeWidth = hikerScale * 0.35f,
+            cap = StrokeCap.Round
         )
     }
 }
 
-private fun DrawScope.drawPineTree(
-    base: Offset,
-    treeWidth: Float,
-    treeHeight: Float,
-    color: Color
-) {
-    val tree = Path().apply {
-        moveTo(base.x, base.y - treeHeight)
-        lineTo(base.x + treeWidth / 2f, base.y)
-        lineTo(base.x - treeWidth / 2f, base.y)
+private fun DrawScope.drawPineTree(base: Offset, width: Float, height: Float, color: Color) {
+    val treePath = Path().apply {
+        // Tier 1 (Top)
+        moveTo(base.x, base.y - height)
+        lineTo(base.x + width * 0.35f, base.y - height * 0.65f)
+        lineTo(base.x - width * 0.35f, base.y - height * 0.65f)
+        close()
+        // Tier 2 (Middle)
+        moveTo(base.x, base.y - height * 0.75f)
+        lineTo(base.x + width * 0.50f, base.y - height * 0.35f)
+        lineTo(base.x - width * 0.50f, base.y - height * 0.35f)
+        close()
+        // Tier 3 (Base)
+        moveTo(base.x, base.y - height * 0.45f)
+        lineTo(base.x + width * 0.65f, base.y)
+        lineTo(base.x - width * 0.65f, base.y)
         close()
     }
-    drawPath(path = tree, color = color)
+    drawPath(path = treePath, color = color, style = Fill)
 }

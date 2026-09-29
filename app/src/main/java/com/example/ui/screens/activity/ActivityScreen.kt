@@ -298,7 +298,7 @@ fun ActivityScreen(
                                     tint = PrimaryGreen
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Ask AI Coach", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Ask AI About History", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1547,104 +1547,158 @@ fun DatePickerModal(
         mutableIntStateOf(d)
     }
 
+    val monthNames = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    val todayCal = Calendar.getInstance()
+    val todayStr = dateFormat.format(todayCal.time)
+
+    val yestCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+    val yestStr = dateFormat.format(yestCal.time)
+
+    val weekAgoCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -7) }
+    val weekAgoStr = dateFormat.format(weekAgoCal.time)
+
     val quickDates = listOf(
-        "September 21, 2026" to "2026-09-21",
-        "Today" to SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date()),
-        "Yesterday" to SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
-            val c = Calendar.getInstance(); c.add(Calendar.DAY_OF_YEAR, -1)
-        }.format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }.time),
-        "September 27, 2026" to "2026-09-27",
-        "September 24, 2026" to "2026-09-24",
-        "September 20, 2026" to "2026-09-20",
-        "September 18, 2026" to "2026-09-18",
-        "January 18, 2026" to "2026-01-18"
+        "Today" to todayStr,
+        "Yesterday" to yestStr,
+        "7 Days Ago" to weekAgoStr,
+        "Sep 21, 2026" to "2026-09-21"
     )
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = "Select Historical Date",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.CalendarMonth,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Select Activity History Date",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Quick Jump:",
+                    text = "Quick Select:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Quick buttons
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(quickDates) { (label, dateVal) ->
+                        val isSelected = (currentDate == dateVal)
                         Button(
                             onClick = {
                                 onDateSelected(dateVal)
                             },
                             shape = RoundedCornerShape(RadiusLarge),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (dateVal == "2026-09-21") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = if (dateVal == "2026-09-21") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                             ),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Custom Date Picker:",
+                    text = "Pick Custom Date:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Pickers for Year, Month, Day
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    shape = RoundedCornerShape(RadiusMedium),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 ) {
-                    // Month Selector
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Month", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { if (month > 1) month-- }) { Text("◀", color = MaterialTheme.colorScheme.primary) }
-                            Text("$month", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-                            IconButton(onClick = { if (month < 12) month++ }) { Text("▶", color = MaterialTheme.colorScheme.primary) }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Month Selector
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Month", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { if (month > 1) month-- else month = 12 }, modifier = Modifier.size(32.dp)) {
+                                    Text("◀", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                                Text(
+                                    text = monthNames[(month - 1).coerceIn(0, 11)],
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                                IconButton(onClick = { if (month < 12) month++ else month = 1 }, modifier = Modifier.size(32.dp)) {
+                                    Text("▶", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                            }
                         }
-                    }
 
-                    // Day Selector
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Day", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { if (day > 1) day-- }) { Text("◀", color = MaterialTheme.colorScheme.primary) }
-                            Text("$day", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-                            IconButton(onClick = { if (day < 31) day++ }) { Text("▶", color = MaterialTheme.colorScheme.primary) }
+                        // Day Selector
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Day", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { if (day > 1) day-- else day = 31 }, modifier = Modifier.size(32.dp)) {
+                                    Text("◀", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                                Text(
+                                    text = String.format(Locale.getDefault(), "%02d", day),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                                IconButton(onClick = { if (day < 31) day++ else day = 1 }, modifier = Modifier.size(32.dp)) {
+                                    Text("▶", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                            }
                         }
-                    }
 
-                    // Year Selector
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Year", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { year-- }) { Text("◀", color = MaterialTheme.colorScheme.primary) }
-                            Text("$year", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
-                            IconButton(onClick = { year++ }) { Text("▶", color = MaterialTheme.colorScheme.primary) }
+                        // Year Selector
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Year", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { if (year > 2020) year-- }, modifier = Modifier.size(32.dp)) {
+                                    Text("◀", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                                Text(
+                                    text = "$year",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                                IconButton(onClick = { if (year < 2030) year++ }, modifier = Modifier.size(32.dp)) {
+                                    Text("▶", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }
@@ -1663,7 +1717,7 @@ fun DatePickerModal(
                 shape = RoundedCornerShape(RadiusMedium),
                 modifier = Modifier.testTag("button_confirm_date_picker")
             ) {
-                Text("Select Date")
+                Text("Show History for Selected Date", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

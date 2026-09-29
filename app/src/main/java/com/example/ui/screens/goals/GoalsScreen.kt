@@ -23,15 +23,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -83,19 +87,33 @@ fun GoalsScreen(
     onSelectGoal: (String) -> Unit,
     onAddGoal: () -> Unit,
     onOpenAiPlanner: () -> Unit,
-    onUpdateGoal: (GoalEntity) -> Unit = {}
+    onUpdateGoal: (GoalEntity) -> Unit = {},
+    onDeleteGoals: (List<GoalEntity>) -> Unit = {}
 ) {
     val colors = AchieverTheme.colors
+    var isMultiSelectMode by remember { mutableStateOf(false) }
+    var selectedGoalIds by remember { mutableStateOf(setOf<String>()) }
     // Tabs: Active, Completed, Paused
     var selectedTab by remember { mutableStateOf("ACTIVE") }
+    var selectedTimeframeFilter by remember { mutableStateOf("ALL") }
     var editingGoal by remember { mutableStateOf<GoalEntity?>(null) }
 
-    val filteredGoals = remember(goals, selectedTab) {
-        when (selectedTab) {
-            "ACTIVE" -> goals.filter { it.status == "ACTIVE" || it.progress < 100 }
-            "COMPLETED" -> goals.filter { it.status == "COMPLETED" || it.progress >= 100 }
-            "PAUSED" -> goals.filter { it.status == "PAUSED" }
-            else -> goals
+    val filteredGoals = remember(goals, selectedTab, selectedTimeframeFilter) {
+        goals.filter { goal ->
+            val matchesTab = when (selectedTab) {
+                "ACTIVE" -> goal.status == "ACTIVE" || goal.status == "IN_PROGRESS" || goal.progress < 100
+                "COMPLETED" -> goal.status == "COMPLETED" || goal.progress >= 100
+                "PAUSED" -> goal.status == "PAUSED"
+                else -> true
+            }
+            val matchesTimeframe = when (selectedTimeframeFilter) {
+                "WEEKLY" -> goal.goalType.equals("WEEKLY", ignoreCase = true)
+                "MONTHLY" -> goal.goalType.equals("MONTHLY", ignoreCase = true)
+                "ANNUAL" -> goal.goalType.equals("ANNUAL", ignoreCase = true)
+                "LIFE" -> goal.goalType.equals("LIFE", ignoreCase = true)
+                else -> true
+            }
+            matchesTab && matchesTimeframe
         }
     }
 
@@ -131,17 +149,32 @@ fun GoalsScreen(
                     )
                 }
 
-                // SEPARATE ADD GOAL BUTTON (Neatly in header, non-overlapping)
-                Button(
-                    onClick = onAddGoal,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.coral, contentColor = Color.White),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier.testTag("goals_add_button")
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add Goal", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    OutlinedButton(
+                        onClick = {
+                            isMultiSelectMode = !isMultiSelectMode
+                            if (!isMultiSelectMode) selectedGoalIds = emptySet()
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)
+                    ) {
+                        Text(if (isMultiSelectMode) "Cancel" else "Select", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+
+                    Button(
+                        onClick = onAddGoal,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.coral, contentColor = Color.White),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = Modifier.testTag("goals_add_button")
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Add Goal", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
                 }
             }
 
@@ -179,7 +212,45 @@ fun GoalsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Timeframe Filter Row (Weekly, Monthly, Annual, Life)
+            androidx.compose.foundation.lazy.LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items(
+                    listOf(
+                        "ALL" to "All Timeframes",
+                        "WEEKLY" to "Weekly",
+                        "MONTHLY" to "Monthly",
+                        "ANNUAL" to "Annual",
+                        "LIFE" to "Life Vision"
+                    )
+                ) { (tfKey, tfLabel) ->
+                    val isTfSelected = selectedTimeframeFilter == tfKey
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (isTfSelected) colors.coralContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        border = BorderStroke(1.dp, if (isTfSelected) colors.coral else Color.Transparent),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable { selectedTimeframeFilter = tfKey }
+                    ) {
+                        Text(
+                            text = tfLabel,
+                            fontSize = 12.sp,
+                            fontWeight = if (isTfSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isTfSelected) colors.coral else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
 
             // 3. Goal List
             if (filteredGoals.isEmpty()) {
@@ -206,9 +277,16 @@ fun GoalsScreen(
                     items(filteredGoals, key = { it.id }) { goal ->
                         val childTasks = remember(tasks, goal.id) { tasks.filter { it.goalId == goal.id } }
                         val completedCount = childTasks.count { it.status == "COMPLETED" }
+                        val isSelected = selectedGoalIds.contains(goal.id)
 
                         SoftCard(
-                            onClick = { onSelectGoal(goal.id) }
+                            onClick = {
+                                if (isMultiSelectMode) {
+                                    selectedGoalIds = if (isSelected) selectedGoalIds - goal.id else selectedGoalIds + goal.id
+                                } else {
+                                    onSelectGoal(goal.id)
+                                }
+                            }
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 // Header: Target Icon, Goal Title, Progress
@@ -221,6 +299,14 @@ fun GoalsScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
+                                        if (isMultiSelectMode) {
+                                            Checkbox(
+                                                checked = isSelected,
+                                                onCheckedChange = { checked ->
+                                                    selectedGoalIds = if (checked) selectedGoalIds + goal.id else selectedGoalIds - goal.id
+                                                }
+                                            )
+                                        }
                                         Surface(
                                             shape = CircleShape,
                                             color = colors.coralContainer,
@@ -434,16 +520,57 @@ fun GoalsScreen(
                         }
                     },
                     shape = RoundedCornerShape(RadiusMedium),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.coral, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                 ) {
                     Text("Save Changes", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editingGoal = null }) {
-                    Text("Cancel", color = SecondaryText)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
+    }
+
+    if (isMultiSelectMode && selectedGoalIds.isNotEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Surface(
+                shape = RoundedCornerShape(RadiusLarge),
+                color = MaterialTheme.colorScheme.errorContainer,
+                tonalElevation = 8.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${selectedGoalIds.size} goals selected",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Button(
+                        onClick = {
+                            val itemsToDelete = goals.filter { selectedGoalIds.contains(it.id) }
+                            onDeleteGoals(itemsToDelete)
+                            selectedGoalIds = emptySet()
+                            isMultiSelectMode = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Delete Selected")
+                    }
+                }
+            }
+        }
     }
 }

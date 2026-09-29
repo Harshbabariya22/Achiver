@@ -1,5 +1,6 @@
 package com.example.ui.screens.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,6 +37,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -51,33 +54,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.AchieverLeafLogo
-import com.example.ui.components.HikerPeacefulIllustration
 import com.example.ui.components.SereneMountainLandscape
 import com.example.ui.components.calmTextFieldColors
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 
 @Composable
 fun AuthScreen(
     onSignIn: (email: String, name: String) -> Unit,
     onCompleteOnboarding: (name: String, focusAreas: List<String>, firstGoal: String, targetDate: String) -> Unit
 ) {
-    // Stage: 0 = Splash, 1 = Onboarding Carousel, 2 = Login / Register Form, 3 = Goal Setup
+    val colors = AchieverTheme.colors
+    // Stages: 
+    // 0 = Welcome / Get Started Splash
+    // 1 = Authentication / Login & Register Interface (Capturing profile details)
+    // 2 = Onboarding (Focus Areas & First Goal Setup)
     var currentStage by remember { mutableIntStateOf(0) }
-    var isRegisterMode by remember { mutableStateOf(false) }
+    var isRegisterMode by remember { mutableStateOf(true) }
 
     var name by remember { mutableStateOf("Alex") }
     var email by remember { mutableStateOf("alex@achiever.app") }
-    var password by remember { mutableStateOf("••••••••") }
+    var password by remember { mutableStateOf("") }
+    var userBio by remember { mutableStateOf("Dedicated to growth, consistency, and daily execution.") }
     var authErrorMessage by remember { mutableStateOf<String?>(null) }
+
     var showForgotPasswordDialog by remember { mutableStateOf(false) }
     var forgotPasswordEmail by remember { mutableStateOf("") }
     var forgotPasswordSent by remember { mutableStateOf(false) }
@@ -97,50 +97,54 @@ fun AuthScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         when (currentStage) {
-            // SCREEN 1: SPLASH SCREEN (from design image)
+            // STAGE 0: GET STARTED / WELCOME SPLASH SCREEN
             0 -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 28.dp, vertical = 24.dp),
+                        .padding(horizontal = 28.dp, vertical = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Brand logo & title
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        AchieverLeafLogo(modifier = Modifier.size(68.dp), tint = PrimaryGreen)
-                        Spacer(modifier = Modifier.height(6.dp))
+                        AchieverLeafLogo(
+                            modifier = Modifier.size(76.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Achiever",
                             style = MaterialTheme.typography.headlineLarge,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
-                            color = PrimaryText
+                            color = MaterialTheme.colorScheme.onSurface,
+                            letterSpacing = 1.2.sp
                         )
                         Text(
                             text = "Plan · Do · Learn · Grow",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
-                            color = SecondaryText,
-                            letterSpacing = 1.sp
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            letterSpacing = 1.5.sp
                         )
                     }
 
-                    // Nature illustration banner
+                    // Gorgeous nature illustration banner
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(240.dp)
+                            .height(260.dp)
                             .clip(RoundedCornerShape(RadiusLarge)),
-                        color = PaleGreen,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(RadiusLarge),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, SoftBorder)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                     ) {
                         SereneMountainLandscape(modifier = Modifier.fillMaxSize())
                     }
@@ -149,30 +153,34 @@ fun AuthScreen(
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "A better you",
+                                text = "Your personal momentum engine",
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "One step at a time",
+                                text = "Achieve mastery, one step at a time",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
-                                color = PrimaryText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
                         Button(
-                            onClick = { currentStage = 1 },
+                            onClick = { 
+                                isRegisterMode = true
+                                currentStage = 1 
+                            },
                             shape = RoundedCornerShape(RadiusLarge),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PrimaryGreen,
-                                contentColor = White
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -184,154 +192,41 @@ fun AuthScreen(
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
 
                         Row(
-                            modifier = Modifier.clickable {
-                                isRegisterMode = false
-                                currentStage = 2
-                            },
+                            modifier = Modifier
+                                .clickable {
+                                    isRegisterMode = false
+                                    currentStage = 1
+                                }
+                                .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "Already have an account? ",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "Login",
+                                text = "Login here",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryGreen
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
             }
 
-            // SCREEN 2: ONBOARDING (from design image)
+            // STAGE 1: AUTHENTICATION / LOGIN & REGISTER FORM (Saving profile details)
             1 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 28.dp, vertical = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // Top skip row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Text(
-                            text = "Skip",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = SecondaryText,
-                            modifier = Modifier
-                                .clickable {
-                                    onCompleteOnboarding(
-                                        name.ifBlank { "Alex" },
-                                        selectedAreas.toList(),
-                                        firstGoalTitle.ifBlank { "Become Full Stack Developer" },
-                                        targetDate
-                                    )
-                                }
-                                .padding(8.dp)
-                        )
-                    }
-
-                    // Content
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = "Turn your goals\ninto a brighter you",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = PrimaryText,
-                            lineHeight = 32.sp
-                        )
-                        Text(
-                            text = "Plan your day, build good habits, develop skills and track your progress — all in one place.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                            color = SecondaryText
-                        )
-                    }
-
-                    // Hiker illustration
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(260.dp)
-                            .clip(RoundedCornerShape(RadiusLarge)),
-                        shape = RoundedCornerShape(RadiusLarge),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, SoftBorder)
-                    ) {
-                        HikerPeacefulIllustration(modifier = Modifier.fillMaxSize())
-                    }
-
-                    // Dots indicator
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(PrimaryGreen)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SoftGreen)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SoftGreen)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(SoftGreen)
-                        )
-                    }
-
-                    // Action button
-                    Button(
-                        onClick = { currentStage = 3 },
-                        shape = RoundedCornerShape(RadiusLarge),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = PrimaryGreen,
-                            contentColor = White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                            .testTag("onboarding_lets_begin_btn")
-                    ) {
-                        Text(
-                            text = "Let's Begin",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-
-            // STAGE 2: LOGIN / REGISTER FORM
-            2 -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -340,28 +235,28 @@ fun AuthScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    AchieverLeafLogo(modifier = Modifier.size(56.dp), tint = PrimaryGreen)
+                    AchieverLeafLogo(modifier = Modifier.size(60.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = if (isRegisterMode) "Create Your Account" else "Welcome Back",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
-                        color = PrimaryText
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (isRegisterMode) "Begin your peaceful journey of growth" else "Continue making mindful progress",
+                        text = if (isRegisterMode) "Enter your details to build your profile & secure your vault" else "Sign in to resume your daily streak & momentum",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
-                        color = SecondaryText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(RadiusLarge),
-                        colors = CardDefaults.cardColors(containerColor = White),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, SoftBorder)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                     ) {
                         Column(
                             modifier = Modifier.padding(20.dp),
@@ -371,9 +266,23 @@ fun AuthScreen(
                                 OutlinedTextField(
                                     value = name,
                                     onValueChange = { name = it },
-                                    label = { Text("Your Name") },
-                                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = PrimaryGreen) },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Full Name") },
+                                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("auth_name_input"),
+                                    colors = calmTextFieldColors()
+                                )
+
+                                OutlinedTextField(
+                                    value = userBio,
+                                    onValueChange = { userBio = it },
+                                    label = { Text("Profile Bio / Vision Statement") },
+                                    leadingIcon = { Icon(Icons.Default.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("auth_bio_input"),
                                     colors = calmTextFieldColors()
                                 )
                             }
@@ -382,8 +291,11 @@ fun AuthScreen(
                                 value = email,
                                 onValueChange = { email = it },
                                 label = { Text("Email Address") },
-                                leadingIcon = { Icon(Icons.Default.Mail, contentDescription = null, tint = PrimaryGreen) },
-                                modifier = Modifier.fillMaxWidth(),
+                                leadingIcon = { Icon(Icons.Default.Mail, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("auth_email_input"),
                                 colors = calmTextFieldColors()
                             )
 
@@ -393,10 +305,13 @@ fun AuthScreen(
                                     password = it 
                                     authErrorMessage = null
                                 },
-                                label = { Text("Password") },
-                                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = PrimaryGreen) },
+                                label = { Text(if (isRegisterMode) "Create Password" else "Password") },
+                                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                                 visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("auth_password_input"),
                                 colors = calmTextFieldColors()
                             )
 
@@ -409,7 +324,7 @@ fun AuthScreen(
                                         text = "Forgot password?",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = PrimaryGreen,
+                                        color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
                                             .clickable { 
                                                 forgotPasswordEmail = email
@@ -425,12 +340,12 @@ fun AuthScreen(
                             if (authErrorMessage != null) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = androidx.compose.ui.graphics.Color(0xFFFBECE9),
+                                    color = colors.coralContainer,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = authErrorMessage ?: "",
-                                        color = androidx.compose.ui.graphics.Color(0xFFC53030),
+                                        color = colors.coral,
                                         fontSize = 12.sp,
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                                     )
@@ -447,26 +362,31 @@ fun AuthScreen(
                                         authErrorMessage = "Please enter a valid email address."
                                         return@Button
                                     }
-                                    if (password.length < 4) {
+                                    if (password.isBlank() && isRegisterMode) {
+                                        authErrorMessage = "Please create a password."
+                                        return@Button
+                                    }
+                                    if (password.length < 4 && !isRegisterMode) {
                                         authErrorMessage = "Password must be at least 4 characters."
                                         return@Button
                                     }
                                     authErrorMessage = null
 
+                                    // Trigger sign in / registration save
+                                    onSignIn(cleanEmail, cleanName.ifBlank { "Alex" })
+
                                     if (isRegisterMode) {
-                                        if (cleanName.isEmpty()) {
-                                            authErrorMessage = "Please enter your name."
-                                            return@Button
-                                        }
-                                        currentStage = 3
+                                        // Move to onboarding focus & goal setup stage
+                                        currentStage = 2
                                     } else {
-                                        onSignIn(cleanEmail, cleanName.ifBlank { "Alex" })
+                                        // If login mode, can go straight to onboarding/home or complete
+                                        currentStage = 2
                                     }
                                 },
                                 shape = RoundedCornerShape(RadiusLarge),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = PrimaryGreen,
-                                    contentColor = White
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -474,30 +394,32 @@ fun AuthScreen(
                                     .testTag("auth_submit_button")
                             ) {
                                 Text(
-                                    text = if (isRegisterMode) "Continue" else "Sign In",
-                                    fontWeight = FontWeight.SemiBold
+                                    text = if (isRegisterMode) "Continue to Onboarding" else "Sign In & Enter",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 15.sp
                                 )
                             }
                         }
                     }
 
                     if (showForgotPasswordDialog) {
-                        androidx.compose.material3.AlertDialog(
+                        AlertDialog(
                             onDismissRequest = { showForgotPasswordDialog = false },
-                            title = { Text("Reset Password", fontWeight = FontWeight.Bold) },
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            title = { Text("Reset Password", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
                             text = {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     if (forgotPasswordSent) {
                                         Text(
                                             text = "A password reset link has been dispatched to $forgotPasswordEmail. Please check your inbox.",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = DarkGreen
+                                            color = colors.emerald
                                         )
                                     } else {
                                         Text(
                                             text = "Enter your registered email address and we'll send you recovery instructions.",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = SecondaryText
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                         OutlinedTextField(
                                             value = forgotPasswordEmail,
@@ -513,7 +435,7 @@ fun AuthScreen(
                                 if (forgotPasswordSent) {
                                     Button(
                                         onClick = { showForgotPasswordDialog = false },
-                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                     ) {
                                         Text("Done")
                                     }
@@ -524,7 +446,7 @@ fun AuthScreen(
                                                 forgotPasswordSent = true
                                             }
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryGreen)
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                     ) {
                                         Text("Send Reset Link")
                                     }
@@ -532,8 +454,8 @@ fun AuthScreen(
                             },
                             dismissButton = {
                                 if (!forgotPasswordSent) {
-                                    androidx.compose.material3.TextButton(onClick = { showForgotPasswordDialog = false }) {
-                                        Text("Cancel", color = SecondaryText)
+                                    TextButton(onClick = { showForgotPasswordDialog = false }) {
+                                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -543,19 +465,21 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Row(
-                        modifier = Modifier.clickable { isRegisterMode = !isRegisterMode },
+                        modifier = Modifier
+                            .clickable { isRegisterMode = !isRegisterMode }
+                            .padding(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = if (isRegisterMode) "Already have an account? " else "Don't have an account? ",
                             style = MaterialTheme.typography.bodySmall,
-                            color = SecondaryText
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = if (isRegisterMode) "Sign In" else "Register",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = PrimaryGreen
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -566,13 +490,13 @@ fun AuthScreen(
                         shape = RoundedCornerShape(RadiusLarge),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("← Back to Welcome", color = SecondaryText)
+                        Text("← Back to Welcome", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
 
-            // STAGE 3: ONBOARDING GOAL CREATION (Select Focus Areas & First Goal)
-            3 -> {
+            // STAGE 2: ONBOARDING (Focus Areas & First Milestone Goal Setup)
+            2 -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -581,19 +505,21 @@ fun AuthScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
+                    AchieverLeafLogo(modifier = Modifier.size(52.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "Choose Your Growth Focus",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
-                        color = PrimaryText
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Select what areas matter most to you right now",
+                        text = "Select what areas matter most to customize your dashboard & AI coach",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
-                        color = SecondaryText
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(18.dp))
 
@@ -612,10 +538,10 @@ fun AuthScreen(
                                         },
                                         label = { Text(area, fontSize = 12.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = SoftGreen,
-                                            selectedLabelColor = DarkGreen,
-                                            containerColor = White,
-                                            labelColor = PrimaryText
+                                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            labelColor = MaterialTheme.colorScheme.onSurface
                                         )
                                     )
                                 }
@@ -623,14 +549,17 @@ fun AuthScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     OutlinedTextField(
                         value = firstGoalTitle,
                         onValueChange = { firstGoalTitle = it },
                         label = { Text("What is your primary milestone?") },
                         placeholder = { Text("e.g. Become Full Stack Developer") },
-                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("onboarding_goal_input"),
                         colors = calmTextFieldColors()
                     )
 
@@ -647,15 +576,31 @@ fun AuthScreen(
                         },
                         shape = RoundedCornerShape(RadiusLarge),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = PrimaryGreen,
-                            contentColor = White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(52.dp)
                             .testTag("onboarding_complete_btn")
                     ) {
-                        Text("Enter Achiever", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(
+                            text = "Enter Achiever",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    TextButton(onClick = { currentStage = 1 }) {
+                        Text("← Back to Authentication", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     }
                 }
             }

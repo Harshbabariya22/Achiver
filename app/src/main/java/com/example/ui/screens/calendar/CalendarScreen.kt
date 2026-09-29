@@ -28,6 +28,9 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -78,7 +81,14 @@ fun CalendarScreen(
     todayDate: String,
     onToggleTask: (TaskEntity, Boolean) -> Unit,
     onAddTaskForDate: (String) -> Unit,
-    onAddEventForDate: (String) -> Unit
+    onAddEventForDate: (String) -> Unit,
+    onSaveTask: (title: String, desc: String, date: String, priority: String, duration: Int) -> Unit = { _, _, _, _, _ -> },
+    onSaveEvent: (title: String, desc: String, date: String, time: String, category: String) -> Unit = { _, _, _, _, _ -> },
+    onSaveHabit: (title: String, iconEmoji: String, category: String) -> Unit = { _, _, _ -> },
+    onDeleteTask: (TaskEntity) -> Unit = {},
+    onDeleteEvent: (EventEntity) -> Unit = {},
+    onDeleteTasks: (List<TaskEntity>) -> Unit = {},
+    onDeleteEvents: (List<EventEntity>) -> Unit = {}
 ) {
     val colors = AchieverTheme.colors
     val sdfDate = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
@@ -89,6 +99,13 @@ fun CalendarScreen(
     var calendarMonthOffset by remember { mutableIntStateOf(0) }
     var selectedCalendarView by remember { mutableStateOf("MONTH") } // MONTH, WEEK
     var activityFilter by remember { mutableStateOf("ALL") } // ALL, TASKS, EVENTS, HABITS
+
+    var showAddTaskDialog by remember { mutableStateOf(false) }
+    var showAddEventDialog by remember { mutableStateOf(false) }
+    var showAddHabitDialog by remember { mutableStateOf(false) }
+
+    var selectedTaskIds by remember { mutableStateOf(setOf<String>()) }
+    var selectedEventIds by remember { mutableStateOf(setOf<String>()) }
 
     // Selected Date Calendar object
     val selectedCal = remember(selectedDateStr) {
@@ -206,7 +223,40 @@ fun CalendarScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .pointerInput(selectedCalendarView, calendarMonthOffset, selectedDateStr) {
+                        var totalDrag = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { totalDrag = 0f },
+                            onDragEnd = {
+                                if (totalDrag < -40f) {
+                                    if (selectedCalendarView == "MONTH") {
+                                        calendarMonthOffset++
+                                    } else {
+                                        try {
+                                            val c = Calendar.getInstance().apply { time = sdfDate.parse(selectedDateStr) ?: time }
+                                            c.add(Calendar.DAY_OF_MONTH, 7)
+                                            selectedDateStr = sdfDate.format(c.time)
+                                        } catch (_: Exception) {}
+                                    }
+                                } else if (totalDrag > 40f) {
+                                    if (selectedCalendarView == "MONTH") {
+                                        calendarMonthOffset--
+                                    } else {
+                                        try {
+                                            val c = Calendar.getInstance().apply { time = sdfDate.parse(selectedDateStr) ?: time }
+                                            c.add(Calendar.DAY_OF_MONTH, -7)
+                                            selectedDateStr = sdfDate.format(c.time)
+                                        } catch (_: Exception) {}
+                                    }
+                                }
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                totalDrag += dragAmount
+                            }
+                        )
+                    },
                 shape = RoundedCornerShape(RadiusLarge),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
@@ -453,7 +503,29 @@ fun CalendarScreen(
                     }
 
                     // Add Quick Activity Actions for this day
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val totalSelected = selectedTaskIds.size + selectedEventIds.size
+                        if (totalSelected > 0) {
+                            Button(
+                                onClick = {
+                                    val tasksToDelete = tasks.filter { selectedTaskIds.contains(it.id) }
+                                    val eventsToDelete = events.filter { selectedEventIds.contains(it.id) }
+                                    if (tasksToDelete.isNotEmpty()) onDeleteTasks(tasksToDelete)
+                                    if (eventsToDelete.isNotEmpty()) onDeleteEvents(eventsToDelete)
+                                    selectedTaskIds = emptySet()
+                                    selectedEventIds = emptySet()
+                                },
+                                shape = RoundedCornerShape(RadiusLarge),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.error,
+                                    contentColor = Color.White
+                                ),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text("Delete ($totalSelected)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
                         Surface(
                             shape = CircleShape,
                             color = colors.blueContainer,
@@ -461,7 +533,7 @@ fun CalendarScreen(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .clickable { onAddTaskForDate(selectedDateStr) }
+                                .clickable { showAddTaskDialog = true }
                                 .testTag("cal_add_task_day")
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -475,11 +547,25 @@ fun CalendarScreen(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
-                                .clickable { onAddEventForDate(selectedDateStr) }
+                                .clickable { showAddEventDialog = true }
                                 .testTag("cal_add_event_day")
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(Icons.Default.Event, contentDescription = "Add Event", tint = colors.sky, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = colors.coralContainer,
+                            border = BorderStroke(1.dp, colors.coral.copy(alpha = 0.3f)),
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .clickable { showAddHabitDialog = true }
+                                .testTag("cal_add_habit_day")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("🌱", fontSize = 14.sp)
                             }
                         }
                     }
@@ -585,11 +671,18 @@ fun CalendarScreen(
                         }
                         items(filteredDayTasks, key = { it.id }) { task ->
                             val isCompleted = task.status == TaskStatus.COMPLETED.name
+                            val isSelected = selectedTaskIds.contains(task.id)
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedTaskIds = if (isSelected) selectedTaskIds - task.id else selectedTaskIds + task.id
+                                    },
                                 shape = RoundedCornerShape(RadiusMedium),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface
+                                ),
+                                border = BorderStroke(1.dp, if (isSelected) colors.blue else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -630,17 +723,31 @@ fun CalendarScreen(
                                         }
                                     }
 
-                                    Surface(
-                                        shape = RoundedCornerShape(6.dp),
-                                        color = colors.blueContainer
-                                    ) {
-                                        Text(
-                                            text = task.priority,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = colors.blue,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = colors.blueContainer
+                                        ) {
+                                            Text(
+                                                text = task.priority,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = colors.blue,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = { onDeleteTask(task) },
+                                            modifier = Modifier.size(28.dp)
+                                        ) {
+                                            Icon(
+                                                androidx.compose.material.icons.Icons.Default.Delete,
+                                                contentDescription = "Delete Task",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -658,39 +765,64 @@ fun CalendarScreen(
                             )
                         }
                         items(filteredDayEvents, key = { it.id }) { event ->
+                            val isSelected = selectedEventIds.contains(event.id)
                             Card(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedEventIds = if (isSelected) selectedEventIds - event.id else selectedEventIds + event.id
+                                    },
                                 shape = RoundedCornerShape(RadiusMedium),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, colors.sky.copy(alpha = 0.3f))
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isSelected) colors.skyContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surface
+                                ),
+                                border = BorderStroke(1.dp, if (isSelected) colors.sky else colors.sky.copy(alpha = 0.3f))
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(14.dp),
+                                        .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = colors.skyContainer,
-                                        modifier = Modifier.size(36.dp)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        modifier = Modifier.weight(1f)
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.Event, contentDescription = null, tint = colors.sky, modifier = Modifier.size(18.dp))
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = colors.skyContainer,
+                                            modifier = Modifier.size(36.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.Event, contentDescription = null, tint = colors.sky, modifier = Modifier.size(18.dp))
+                                            }
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = event.title,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "${event.startTime.ifBlank { "All Day" }} · ${event.category}",
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = event.title,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "${event.startTime.ifBlank { "All Day" }} · ${event.category}",
-                                            fontSize = 12.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                                    IconButton(
+                                        onClick = { onDeleteEvent(event) },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            androidx.compose.material.icons.Icons.Default.Delete,
+                                            contentDescription = "Delete Event",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
@@ -760,8 +892,40 @@ fun CalendarScreen(
                     }
                 }
             }
-        }
     }
+
+    if (showAddTaskDialog) {
+        CalendarAddTaskDialog(
+            scheduledDate = selectedDateStr,
+            onDismiss = { showAddTaskDialog = false },
+            onSave = { title: String, desc: String, priority: String, duration: Int ->
+                onSaveTask(title, desc, selectedDateStr, priority, duration)
+                showAddTaskDialog = false
+            }
+        )
+    }
+
+    if (showAddEventDialog) {
+        CalendarAddEventDialog(
+            eventDate = selectedDateStr,
+            onDismiss = { showAddEventDialog = false },
+            onSave = { title: String, desc: String, time: String, category: String ->
+                onSaveEvent(title, desc, selectedDateStr, time, category)
+                showAddEventDialog = false
+            }
+        )
+    }
+
+    if (showAddHabitDialog) {
+        CalendarAddHabitDialog(
+            onDismiss = { showAddHabitDialog = false },
+            onSave = { title: String, iconEmoji: String, category: String ->
+                onSaveHabit(title, iconEmoji, category)
+                showAddHabitDialog = false
+            }
+        )
+    }
+}
 }
 
 @Composable
@@ -840,4 +1004,265 @@ fun CalendarDayCell(
             }
         }
     }
+}
+
+@Composable
+fun CalendarAddTaskDialog(
+    scheduledDate: String,
+    onDismiss: () -> Unit,
+    onSave: (title: String, desc: String, priority: String, durationMinutes: Int) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var desc by remember { mutableStateOf("") }
+    var priority by remember { mutableStateOf("MEDIUM") }
+    var durationStr by remember { mutableStateOf("30") }
+
+    val priorities = listOf("HIGH", "MEDIUM", "LOW")
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(RadiusLarge),
+        title = {
+            Text("Add Task for $scheduledDate", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Task Title") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = desc,
+                    onValueChange = { desc = it },
+                    label = { Text("Description / Details (Optional)") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Priority Level", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    priorities.forEach { p ->
+                        val isSelected = (priority == p)
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { priority = p }
+                        ) {
+                            Text(
+                                text = p,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+                androidx.compose.material3.OutlinedTextField(
+                    value = durationStr,
+                    onValueChange = { durationStr = it },
+                    label = { Text("Duration (minutes)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        val dur = durationStr.toIntOrNull() ?: 30
+                        onSave(title.trim(), desc.trim(), priority, dur)
+                    }
+                },
+                enabled = title.isNotBlank()
+            ) {
+                Text("Create Task")
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+fun CalendarAddEventDialog(
+    eventDate: String,
+    onDismiss: () -> Unit,
+    onSave: (title: String, desc: String, startTime: String, category: String) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var desc by remember { mutableStateOf("") }
+    var startTime by remember { mutableStateOf("09:00 AM") }
+    var category by remember { mutableStateOf("Meeting") }
+
+    val categories = listOf("Meeting", "Milestone", "Workshop", "Personal", "Review")
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(RadiusLarge),
+        title = {
+            Text("Add Event for $eventDate", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Event Title") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = desc,
+                    onValueChange = { desc = it },
+                    label = { Text("Description / Location") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = startTime,
+                    onValueChange = { startTime = it },
+                    label = { Text("Start Time (e.g. 10:00 AM)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Text("Category", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    categories.take(3).forEach { cat ->
+                        val isSelected = (category == cat)
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { category = cat }
+                        ) {
+                            Text(
+                                text = cat,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        onSave(title.trim(), desc.trim(), startTime.trim(), category)
+                    }
+                },
+                enabled = title.isNotBlank()
+            ) {
+                Text("Create Event")
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+fun CalendarAddHabitDialog(
+    onDismiss: () -> Unit,
+    onSave: (title: String, iconEmoji: String, category: String) -> Unit
+) {
+    var title by remember { mutableStateOf("") }
+    var selectedEmoji by remember { mutableStateOf("🌱") }
+    var selectedCategory by remember { mutableStateOf("Health") }
+
+    val emojis = listOf("🌱", "🏃", "📚", "💧", "🧘", "⚡", "🎯", "🎨")
+    val categories = listOf("Health", "Mindset", "Learning", "Career")
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(RadiusLarge),
+        title = {
+            Text("Add Habit Ritual", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Habit Title (e.g. Read 20 mins)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Text("Select Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    emojis.forEach { emoji ->
+                        val isSel = (selectedEmoji == emoji)
+                        Surface(
+                            shape = CircleShape,
+                            color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = if (isSel) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .clickable { selectedEmoji = emoji }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(emoji, fontSize = 16.sp)
+                            }
+                        }
+                    }
+                }
+                Text("Category", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    categories.forEach { cat ->
+                        val isSel = (selectedCategory == cat)
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { selectedCategory = cat }
+                        ) {
+                            Text(
+                                text = cat,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        onSave(title.trim(), selectedEmoji, selectedCategory)
+                    }
+                },
+                enabled = title.isNotBlank()
+            ) {
+                Text("Create Habit")
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

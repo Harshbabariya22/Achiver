@@ -65,16 +65,7 @@ import com.example.data.model.SkillEntity
 import com.example.ui.components.AchieverProgressBar
 import com.example.ui.components.SoftCard
 import com.example.ui.components.calmTextFieldColors
-import com.example.ui.theme.CalmSkyBlue
-import com.example.ui.theme.CalmSkyBlueLight
-import com.example.ui.theme.DeepCharcoalText
-import com.example.ui.theme.MutedSlateText
-import com.example.ui.theme.NaturalSuccess
-import com.example.ui.theme.SageGreenLight
-import com.example.ui.theme.SageGreenPrimary
-import com.example.ui.theme.WarmIvoryBackground
-import com.example.ui.theme.WarmLinenVariant
-import com.example.ui.theme.WarmWhiteSurface
+import com.example.ui.theme.AchieverTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,6 +78,7 @@ fun SkillDetailScreen(
     isAiLoading: Boolean,
     onToggleActivity: (SkillActivityEntity, Boolean) -> Unit,
     onAddActivity: (skillId: String, title: String, type: String, duration: String) -> Unit,
+    onUpdateActivity: (SkillActivityEntity, String, String, String) -> Unit = { _, _, _, _ -> },
     onDeleteActivity: (SkillActivityEntity) -> Unit,
     onRequestAiRoadmap: (skillName: String) -> Unit,
     onAcceptAiRoadmap: (skillId: String, items: List<AiSkillRoadmapItem>) -> Unit,
@@ -96,14 +88,16 @@ fun SkillDetailScreen(
     onBack: () -> Unit
 ) {
     BackHandler { onBack() }
+    val colors = AchieverTheme.colors
 
     val skill = skills.find { it.id == skillId }
     val linkedResources = remember(resources, skillId) { resources.filter { it.skillId == skillId } }
     var showAddActivityDialog by remember { mutableStateOf(false) }
     var showEditSkillDialog by remember { mutableStateOf(false) }
+    var editingActivity by remember { mutableStateOf<SkillActivityEntity?>(null) }
 
     Scaffold(
-        containerColor = WarmIvoryBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
@@ -112,7 +106,7 @@ fun SkillDetailScreen(
                         maxLines = 1,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = DeepCharcoalText
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -120,7 +114,7 @@ fun SkillDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DeepCharcoalText
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
@@ -130,7 +124,7 @@ fun SkillDetailScreen(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "Edit Skill",
-                                tint = SageGreenPrimary
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = {
@@ -140,12 +134,12 @@ fun SkillDetailScreen(
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Delete Skill",
-                                tint = MutedSlateText
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = WarmIvoryBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         }
     ) { innerPadding ->
@@ -156,7 +150,7 @@ fun SkillDetailScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Skill not found.", color = MutedSlateText)
+                Text("Skill not found.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return@Scaffold
         }
@@ -181,15 +175,15 @@ fun SkillDetailScreen(
                                 text = skill.name,
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = DeepCharcoalText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = CalmSkyBlueLight
+                                color = colors.purpleContainer
                             ) {
                                 Text(
                                     text = "${skill.progress}%",
-                                    color = CalmSkyBlue,
+                                    color = colors.purple,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -202,27 +196,27 @@ fun SkillDetailScreen(
                             Text(
                                 text = skill.description,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MutedSlateText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(shape = RoundedCornerShape(6.dp), color = WarmLinenVariant) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                                 Text(
                                     text = "Current: ${skill.currentLevel}",
                                     fontSize = 11.sp,
-                                    color = DeepCharcoalText,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
-                            Surface(shape = RoundedCornerShape(6.dp), color = SageGreenLight) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = colors.purpleContainer) {
                                 Text(
                                     text = "Target: ${skill.targetLevel}",
                                     fontSize = 11.sp,
-                                    color = SageGreenPrimary,
+                                    color = colors.purple,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     softWrap = false,
@@ -232,12 +226,12 @@ fun SkillDetailScreen(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                        AchieverProgressBar(progress = skill.progress, color = CalmSkyBlue)
+                        AchieverProgressBar(progress = skill.progress, color = colors.purple)
                     }
                 }
             }
 
-            // Section 19: LEARNING PATH (Learn ✓ -> Understand ✓ -> Practice → -> Apply ○ -> Prove ○)
+            // LEARNING PATH
             item {
                 SoftCard {
                     Column(modifier = Modifier.padding(18.dp)) {
@@ -245,7 +239,7 @@ fun SkillDetailScreen(
                             text = "LEARNING PATH",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MutedSlateText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         Spacer(modifier = Modifier.height(14.dp))
@@ -272,9 +266,9 @@ fun SkillDetailScreen(
                                         .clip(CircleShape)
                                         .background(
                                             when {
-                                                isDone -> NaturalSuccess
-                                                isCurrent -> CalmSkyBlue
-                                                else -> WarmLinenVariant
+                                                isDone -> colors.emerald
+                                                isCurrent -> colors.purple
+                                                else -> MaterialTheme.colorScheme.surfaceVariant
                                             }
                                         ),
                                     contentAlignment = Alignment.Center
@@ -286,7 +280,7 @@ fun SkillDetailScreen(
                                             text = "${index + 1}",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isCurrent) Color.White else MutedSlateText
+                                            color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -299,16 +293,16 @@ fun SkillDetailScreen(
                                             text = stageTitle,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                                            color = DeepCharcoalText
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         if (isCurrent) {
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Surface(shape = RoundedCornerShape(4.dp), color = CalmSkyBlueLight) {
+                                            Surface(shape = RoundedCornerShape(4.dp), color = colors.purpleContainer) {
                                                 Text(
                                                     text = "CURRENT",
                                                     fontSize = 9.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = CalmSkyBlue,
+                                                    color = colors.purple,
                                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                                 )
                                             }
@@ -317,7 +311,7 @@ fun SkillDetailScreen(
                                     Text(
                                         text = stageDesc,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MutedSlateText
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -338,22 +332,22 @@ fun SkillDetailScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = SageGreenPrimary, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.purple, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("AI SKILL ROADMAP", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = SageGreenPrimary)
+                                Text("AI SKILL ROADMAP", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = colors.purple)
                             }
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = "Generate sequential learning modules for ${skill.name}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = DeepCharcoalText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Button(
                             onClick = { onRequestAiRoadmap(skill.name) },
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = SageGreenPrimary,
+                                containerColor = colors.purple,
                                 contentColor = Color.White
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -374,13 +368,13 @@ fun SkillDetailScreen(
                 item {
                     SoftCard {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Proposed Learning Modules", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Proposed Learning Modules", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             aiRoadmapItems.forEach { item ->
                                 Row(verticalAlignment = Alignment.Top) {
-                                    Text("• ", color = SageGreenPrimary, fontWeight = FontWeight.Bold)
+                                    Text("• ", color = colors.purple, fontWeight = FontWeight.Bold)
                                     Column {
-                                        Text(item.stepTitle, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                        Text("${item.activityType} · ${item.estimatedHours}h - ${item.description}", style = MaterialTheme.typography.bodySmall, color = MutedSlateText)
+                                        Text(item.stepTitle, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text("${item.activityType} · ${item.estimatedHours}h - ${item.description}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -393,7 +387,7 @@ fun SkillDetailScreen(
                                     onClick = { onAcceptAiRoadmap(skillId, aiRoadmapItems) },
                                     shape = RoundedCornerShape(10.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = SageGreenPrimary,
+                                        containerColor = colors.purple,
                                         contentColor = Color.White
                                     ),
                                     modifier = Modifier.weight(1f).testTag("accept_ai_roadmap_button")
@@ -417,7 +411,7 @@ fun SkillDetailScreen(
                         text = "LEARNING ACTIVITIES (${skillActivities.size})",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MutedSlateText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         letterSpacing = 1.sp
                     )
                     OutlinedButton(
@@ -445,8 +439,8 @@ fun SkillDetailScreen(
                                 checked = isDone,
                                 onCheckedChange = { onToggleActivity(act, it) },
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = NaturalSuccess,
-                                    uncheckedColor = MutedSlateText
+                                    checkedColor = colors.emerald,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -456,16 +450,19 @@ fun SkillDetailScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isDone) FontWeight.Normal else FontWeight.Medium,
                                     textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None,
-                                    color = if (isDone) MutedSlateText else DeepCharcoalText
+                                    color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "${act.activityType} · ${act.estimatedDuration}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MutedSlateText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                            IconButton(onClick = { editingActivity = act }) {
+                                Icon(Icons.Default.Edit, contentDescription = "Edit Activity", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            }
                             IconButton(onClick = { onDeleteActivity(act) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MutedSlateText)
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -487,6 +484,21 @@ fun SkillDetailScreen(
             )
         }
 
+        if (editingActivity != null) {
+            val actToEdit = editingActivity!!
+            AddActivityDialog(
+                initialTitle = actToEdit.title,
+                initialType = actToEdit.activityType,
+                initialDuration = actToEdit.estimatedDuration,
+                dialogTitle = "Edit Learning Activity",
+                onDismiss = { editingActivity = null },
+                onAdd = { title, type, dur ->
+                    onUpdateActivity(actToEdit, title, type, dur)
+                    editingActivity = null
+                }
+            )
+        }
+
         if (showEditSkillDialog && skill != null) {
             var editName by remember { mutableStateOf(skill.name) }
             var editDesc by remember { mutableStateOf(skill.description) }
@@ -498,10 +510,10 @@ fun SkillDetailScreen(
 
             AlertDialog(
                 onDismissRequest = { showEditSkillDialog = false },
-                containerColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(16.dp),
                 title = {
-                    Text("Edit Skill", fontWeight = FontWeight.Bold, color = DeepCharcoalText)
+                    Text("Edit Skill", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 },
                 text = {
                     Column(
@@ -526,7 +538,7 @@ fun SkillDetailScreen(
                             singleLine = true
                         )
 
-                        Text("Current Level", style = MaterialTheme.typography.labelSmall, color = MutedSlateText)
+                        Text("Current Level", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             levels.forEach { lvl ->
                                 FilterChip(
@@ -537,7 +549,7 @@ fun SkillDetailScreen(
                             }
                         }
 
-                        Text("Target Level", style = MaterialTheme.typography.labelSmall, color = MutedSlateText)
+                        Text("Target Level", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             levels.forEach { lvl ->
                                 FilterChip(
@@ -575,14 +587,14 @@ fun SkillDetailScreen(
                             }
                         },
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SageGreenPrimary, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White)
                     ) {
                         Text("Save Changes", fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showEditSkillDialog = false }) {
-                        Text("Cancel", color = MutedSlateText)
+                        Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             )
@@ -592,19 +604,23 @@ fun SkillDetailScreen(
 
 @Composable
 fun AddActivityDialog(
+    initialTitle: String = "",
+    initialType: String = "PRACTICE",
+    initialDuration: String = "1 hour",
+    dialogTitle: String = "Add Learning Activity",
     onDismiss: () -> Unit,
     onAdd: (title: String, type: String, duration: String) -> Unit
 ) {
-    var title by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf("PRACTICE") }
-    var duration by remember { mutableStateOf("1 hour") }
+    var title by remember { mutableStateOf(initialTitle) }
+    var type by remember { mutableStateOf(initialType) }
+    var duration by remember { mutableStateOf(initialDuration) }
 
     val types = listOf("READING", "WATCHING", "PRACTICE", "PROJECT", "EXERCISE", "COURSE")
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = WarmWhiteSurface,
-        title = { Text("Add Learning Activity", color = DeepCharcoalText, fontWeight = FontWeight.Bold) },
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(dialogTitle, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
@@ -616,7 +632,7 @@ fun AddActivityDialog(
                     colors = calmTextFieldColors()
                 )
 
-                Text("Activity Type", style = MaterialTheme.typography.labelSmall, color = MutedSlateText)
+                Text("Activity Type", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     types.take(3).forEach { t ->
                         FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t, fontSize = 10.sp) })
@@ -641,9 +657,9 @@ fun AddActivityDialog(
             Button(
                 onClick = { if (title.isNotBlank()) onAdd(title, type, duration) },
                 enabled = title.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = SageGreenPrimary, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White)
             ) {
-                Text("Add Activity")
+                Text(if (initialTitle.isNotBlank()) "Save Changes" else "Add Activity")
             }
         },
         dismissButton = {

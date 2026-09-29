@@ -47,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -101,12 +102,15 @@ fun TasksScreen(
     onSetStatus: (TaskEntity, TaskStatus) -> Unit,
     onReschedule: (TaskEntity, String) -> Unit,
     onDeleteTask: (TaskEntity) -> Unit,
+    onDeleteTasks: (List<TaskEntity>) -> Unit = {},
     onUpdateTask: (TaskEntity) -> Unit = {},
     onAddTask: () -> Unit,
     onAddSimpleTask: (String) -> Unit = {},
     onOpenCalendar: () -> Unit = {}
 ) {
     val colors = AchieverTheme.colors
+    var isMultiSelectMode by remember { mutableStateOf(false) }
+    var selectedTaskIds by remember { mutableStateOf(setOf<String>()) }
     // Tabs: TODAY, UPCOMING, COMPLETED, ALL
     var selectedFilter by remember { mutableStateOf("TODAY") }
     var simpleTaskInput by remember { mutableStateOf("") }
@@ -227,6 +231,17 @@ fun TasksScreen(
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Add Task", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            isMultiSelectMode = !isMultiSelectMode
+                            if (!isMultiSelectMode) selectedTaskIds = emptySet()
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp)
+                    ) {
+                        Text(if (isMultiSelectMode) "Cancel" else "Select", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
 
                     // CALENDAR ICON: Working date picker / view selector
@@ -575,10 +590,17 @@ fun TasksScreen(
                 ) {
                     items(filteredTasks, key = { it.id }) { task ->
                         val isDone = task.status == TaskStatus.COMPLETED.name
+                        val isSelected = selectedTaskIds.contains(task.id)
                         val linkedGoal = task.goalId?.let { goalMap[it] }
 
                         SoftCard(
-                            onClick = { onToggleTask(task, !isDone) }
+                            onClick = {
+                                if (isMultiSelectMode) {
+                                    selectedTaskIds = if (isSelected) selectedTaskIds - task.id else selectedTaskIds + task.id
+                                } else {
+                                    onToggleTask(task, !isDone)
+                                }
+                            }
                         ) {
                             Row(
                                 modifier = Modifier
@@ -586,14 +608,23 @@ fun TasksScreen(
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Checkbox(
-                                    checked = isDone,
-                                    onCheckedChange = { onToggleTask(task, it) },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = MaterialTheme.colorScheme.primary,
-                                        uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                if (isMultiSelectMode) {
+                                    Checkbox(
+                                        checked = isSelected,
+                                        onCheckedChange = { checked ->
+                                            selectedTaskIds = if (checked) selectedTaskIds + task.id else selectedTaskIds - task.id
+                                        }
                                     )
-                                )
+                                } else {
+                                    Checkbox(
+                                        checked = isDone,
+                                        onCheckedChange = { onToggleTask(task, it) },
+                                        colors = CheckboxDefaults.colors(
+                                            checkedColor = MaterialTheme.colorScheme.primary,
+                                            uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                }
 
                                 Spacer(modifier = Modifier.width(10.dp))
 
@@ -1022,5 +1053,46 @@ fun TasksScreen(
                 }
             }
         )
+    }
+
+    if (isMultiSelectMode && selectedTaskIds.isNotEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Surface(
+                shape = RoundedCornerShape(RadiusLarge),
+                color = MaterialTheme.colorScheme.errorContainer,
+                tonalElevation = 8.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${selectedTaskIds.size} tasks selected",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Button(
+                        onClick = {
+                            val itemsToDelete = tasks.filter { selectedTaskIds.contains(it.id) }
+                            onDeleteTasks(itemsToDelete)
+                            selectedTaskIds = emptySet()
+                            isMultiSelectMode = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Delete Selected")
+                    }
+                }
+            }
+        }
     }
 }

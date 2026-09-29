@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -71,23 +72,13 @@ import com.example.data.model.TaskStatus
 import com.example.data.model.UserEntity
 import com.example.ui.components.CategoryBadge
 import com.example.ui.components.SoftCard
-import com.example.ui.theme.DarkGreen
-import com.example.ui.theme.PaleGreen
-import com.example.ui.theme.PrimaryGreen
-import com.example.ui.theme.PrimaryText
+import com.example.ui.theme.AchieverTheme
 import com.example.ui.theme.RadiusLarge
 import com.example.ui.theme.RadiusMedium
 import com.example.ui.theme.RadiusSmall
-import com.example.ui.theme.SecondaryText
-import com.example.ui.theme.SoftBorder
-import com.example.ui.theme.SoftCoral
-import com.example.ui.theme.SoftGreen
-import com.example.ui.theme.SoftSky
-import com.example.ui.theme.SoftYellow
-import com.example.ui.theme.WarmCream
-import com.example.ui.theme.WarmIvory
-import com.example.ui.theme.White
 import java.util.Locale
+import java.util.Calendar
+import java.text.SimpleDateFormat
 
 @Composable
 fun AnalyticsScreen(
@@ -99,17 +90,21 @@ fun AnalyticsScreen(
     activityLogs: List<ActivityLogEntity> = emptyList(),
     todayDate: String = "2026-09-27"
 ) {
-    var selectedTimeframe by remember { mutableStateOf("7D") } // 7D, 30D, ALL
+    val colors = AchieverTheme.colors
+    var selectedTimeframe by remember { mutableStateOf("7D") } // 7D, 30D, CUSTOM
+    var customDays by remember { mutableIntStateOf(14) }
+    var showCustomDateDialog by remember { mutableStateOf(false) }
     var selectedChartView by remember { mutableStateOf("ALL") } // ALL, GOALS, COMPLETION, HABITS
     var selectedCompletionPointIndex by remember { mutableIntStateOf(6) } // Default to latest day
     var selectedGoalId by remember { mutableStateOf<String?>(null) }
     var selectedHabitId by remember { mutableStateOf<String?>(null) }
 
     // Filter tasks based on timeframe
-    val relevantTasks = remember(tasks, selectedTimeframe) {
+    val relevantTasks = remember(tasks, selectedTimeframe, customDays) {
         when (selectedTimeframe) {
             "7D" -> tasks.takeLast(50)
             "30D" -> tasks
+            "CUSTOM" -> tasks.takeLast((customDays * 5).coerceAtLeast(10))
             else -> tasks
         }
     }
@@ -117,53 +112,72 @@ fun AnalyticsScreen(
     val totalTasks = relevantTasks.size
     val completedTasks = relevantTasks.count { it.status == TaskStatus.COMPLETED.name }
     val overdueTasks = relevantTasks.count { it.status == TaskStatus.OVERDUE.name }
-    val overallCompletionRate = if (totalTasks > 0) (completedTasks * 100 / totalTasks) else 84
+    val overallCompletionRate = if (totalTasks > 0) (completedTasks * 100 / totalTasks) else 0
 
     val totalFocusMinutes = remember(relevantTasks, activityLogs) {
         val fromTasks = relevantTasks.filter { it.status == TaskStatus.COMPLETED.name }
             .sumOf { it.estimatedDurationMinutes }
         val fromLogs = activityLogs.sumOf { it.duration }
-        fromTasks.coerceAtLeast(fromLogs).coerceAtLeast(240)
+        (fromTasks + fromLogs)
     }
     val focusHoursFormatted = String.format(Locale.getDefault(), "%.1fh", totalFocusMinutes / 60.0)
 
     val habitConsistency = remember(habits) {
-        if (habits.isEmpty()) 92 else {
+        if (habits.isEmpty()) 0 else {
             val totalStreaks = habits.sumOf { it.currentStreak }
-            ((totalStreaks * 12).coerceIn(72, 98))
+            val avgStreak = totalStreaks.toFloat() / habits.size
+            ((avgStreak * 10).toInt().coerceIn(10, 100))
         }
     }
 
     // Goal momentum average
     val goalMomentum = remember(goals) {
-        if (goals.isEmpty()) 75 else (goals.map { it.progress }.average().toInt().coerceIn(40, 95))
+        if (goals.isEmpty()) 0 else (goals.map { it.progress }.average().toInt().coerceIn(0, 100))
     }
 
-    // 7-Day Completion Rate trend data for high-contrast Recharts-style Line/Area chart
+    // 7-Day Completion Rate trend data computed dynamically from real database tasks
     val completionTrendLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    val completionTrendRates = remember(selectedTimeframe) {
-        listOf(68f, 75f, 88f, 82f, 92f, 85f, 90f)
-    }
-    val completionTrendCompleted = remember(selectedTimeframe) {
-        listOf(4, 5, 7, 6, 8, 5, 6)
-    }
-    val completionTrendPlanned = remember(selectedTimeframe) {
-        listOf(6, 6, 8, 7, 9, 6, 7)
+    val (completionTrendRates, completionTrendCompleted, completionTrendPlanned) = remember(tasks, todayDate) {
+        val rates = mutableListOf<Float>()
+        val completedList = mutableListOf<Int>()
+        val plannedList = mutableListOf<Int>()
+
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        for (i in 6 downTo 0) {
+            val c = Calendar.getInstance()
+            c.add(Calendar.DAY_OF_YEAR, -i)
+            val dateStr = sdf.format(c.time)
+
+            val dayTasks = tasks.filter { it.scheduledDate == dateStr }
+            val planned = dayTasks.size
+            val completed = dayTasks.count { it.status == TaskStatus.COMPLETED.name }
+            val rate = if (planned > 0) (completed.toFloat() * 100f / planned) else (if (completed > 0) 100f else 0f)
+
+            plannedList.add(planned)
+            completedList.add(completed)
+            rates.add(rate)
+        }
+        Triple(rates, completedList, plannedList)
     }
 
-    // Category distribution
-    val categoryStats = remember(relevantTasks) {
-        val grouped = relevantTasks.groupBy { it.category ?: "Career" }
-        val allCats = if (grouped.isEmpty()) {
-            mapOf("Career" to 6, "Personal Growth" to 5, "Health" to 4, "Learning" to 3)
-        } else {
-            grouped.mapValues { it.value.size }
+    // Category distribution computed dynamically from relevant tasks and goals
+    val categoryStats = remember(relevantTasks, goals) {
+        val grouped = mutableMapOf<String, Int>()
+        relevantTasks.forEach { task ->
+            val cat = task.category ?: "Career"
+            grouped[cat] = (grouped[cat] ?: 0) + 1
         }
-        val sum = allCats.values.sum().coerceAtLeast(1)
-        allCats.map { (cat, count) ->
-            val pct = (count * 100) / sum
-            Triple(cat, count, pct)
-        }.sortedByDescending { it.third }
+        goals.forEach { goal ->
+            val cat = goal.category ?: "Career"
+            grouped[cat] = (grouped[cat] ?: 0) + 2
+        }
+
+        val sum = grouped.values.sum().coerceAtLeast(1)
+        if (grouped.isEmpty()) {
+            listOf(Triple("General", 1, 100))
+        } else {
+            grouped.map { (k, v) -> Triple(k, v, (v * 100 / sum)) }.sortedByDescending { it.third }
+        }
     }
 
     Box(
@@ -175,10 +189,10 @@ fun AnalyticsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("analytics_screen"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 90.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Top Header: Title & Timeframe switcher
+            // 1. Header: "Insights & Performance" + Timeframe Pills
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -193,51 +207,58 @@ fun AnalyticsScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Personal metrics, streaks & completion charts",
+                            text = "High-fidelity growth metrics & execution patterns",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    // Timeframe Switcher Tabs (7D, 30D, All)
-                    Surface(
-                        shape = RoundedCornerShape(RadiusLarge),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                    // Timeframe Chips [7 Days] [30 Days] [Custom]
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(modifier = Modifier.padding(3.dp)) {
-                            listOf("7D" to "7D", "30D" to "30D", "ALL" to "All").forEach { (tfKey, tfLabel) ->
-                                val isSelected = selectedTimeframe == tfKey
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { selectedTimeframe = tfKey }
-                                ) {
-                                    Text(
-                                        text = tfLabel,
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
+                        listOf("7D" to "7 Days", "30D" to "30 Days", "CUSTOM" to "Custom").forEach { (tfKey, tfLabel) ->
+                            val isSelected = selectedTimeframe == tfKey
+                            Surface(
+                                shape = RoundedCornerShape(RadiusLarge),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                                ),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(RadiusLarge))
+                                    .clickable {
+                                        selectedTimeframe = tfKey
+                                        if (tfKey == "CUSTOM") {
+                                            showCustomDateDialog = true
+                                        }
+                                    }
+                                    .testTag("analytics_timeframe_$tfKey")
+                            ) {
+                                Text(
+                                    text = tfLabel,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
                             }
                         }
                     }
                 }
             }
 
-            // 2. Chart Section Navigation Tabs: [All Insights] [Goals Progress] [Completion Rates] [Habit Streaks]
+            // 2. Chart View Mode Filters: [All] [Goal Progress] [Completion] [Habit Streaks]
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        "ALL" to "All Insights",
-                        "COMPLETION" to "Completion",
+                        "ALL" to "Overview",
+                        "COMPLETION" to "Trend",
                         "GOALS" to "Goals",
                         "HABITS" to "Habits"
                     ).forEach { (modeKey, modeLabel) ->
@@ -245,8 +266,12 @@ fun AnalyticsScreen(
                         Surface(
                             shape = RoundedCornerShape(RadiusLarge),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                            ),
                             modifier = Modifier
+                                .weight(1f)
                                 .clip(RoundedCornerShape(RadiusLarge))
                                 .clickable { selectedChartView = modeKey }
                         ) {
@@ -255,8 +280,9 @@ fun AnalyticsScreen(
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 fontSize = 12.sp,
+                                textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -274,7 +300,7 @@ fun AnalyticsScreen(
                             title = "Completion Rate",
                             value = "$overallCompletionRate%",
                             subtitle = "+6% vs prior period",
-                            valueColor = Color(0xFF15803D),
+                            valueColor = colors.emerald,
                             icon = Icons.Default.CheckCircle,
                             modifier = Modifier.weight(1f)
                         )
@@ -282,7 +308,7 @@ fun AnalyticsScreen(
                             title = "Goal Momentum",
                             value = "$goalMomentum%",
                             subtitle = "${goals.size} active targets",
-                            valueColor = Color(0xFF0F4332),
+                            valueColor = colors.coral,
                             icon = Icons.Default.Flag,
                             modifier = Modifier.weight(1f)
                         )
@@ -296,7 +322,7 @@ fun AnalyticsScreen(
                             title = "Habit Streaks",
                             value = "$habitConsistency%",
                             subtitle = "${habits.size} tracked rituals",
-                            valueColor = Color(0xFFB45309),
+                            valueColor = colors.gold,
                             icon = Icons.Default.LocalFireDepartment,
                             modifier = Modifier.weight(1f)
                         )
@@ -304,7 +330,7 @@ fun AnalyticsScreen(
                             title = "Focus Time",
                             value = focusHoursFormatted,
                             subtitle = "Deep work sessions",
-                            valueColor = Color(0xFF166534),
+                            valueColor = colors.primary,
                             icon = Icons.Default.Schedule,
                             modifier = Modifier.weight(1f)
                         )
@@ -312,7 +338,7 @@ fun AnalyticsScreen(
                 }
             }
 
-            // 4. HIGH-CONTRAST RECHARTS-STYLE LINE & AREA CHART: COMPLETION RATE OVER TIME
+            // 4. HIGH-CONTRAST LINE & AREA CHART: COMPLETION RATE OVER TIME
             if (selectedChartView == "ALL" || selectedChartView == "COMPLETION") {
                 item {
                     HighContrastCompletionRateChart(
@@ -326,7 +352,7 @@ fun AnalyticsScreen(
                 }
             }
 
-            // 5. HIGH-CONTRAST RECHARTS-STYLE BAR CHART: PROGRESS TOWARDS GOALS
+            // 5. HIGH-CONTRAST BAR CHART: PROGRESS TOWARDS GOALS
             if (selectedChartView == "ALL" || selectedChartView == "GOALS") {
                 item {
                     HighContrastGoalProgressBarChart(
@@ -340,7 +366,7 @@ fun AnalyticsScreen(
                 }
             }
 
-            // 6. HIGH-CONTRAST RECHARTS-STYLE DUAL BAR CHART: HABIT STREAKS
+            // 6. HIGH-CONTRAST DUAL BAR CHART: HABIT STREAKS
             if (selectedChartView == "ALL" || selectedChartView == "HABITS") {
                 item {
                     HighContrastHabitStreakChart(
@@ -373,7 +399,7 @@ fun AnalyticsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(Icons.Default.PieChart, contentDescription = null, tint = PrimaryGreen, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.PieChart, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                     Text(
                                         text = "Domain & Effort Allocation",
                                         style = MaterialTheme.typography.titleMedium,
@@ -431,7 +457,7 @@ fun AnalyticsScreen(
                                                 .fillMaxWidth(fraction = (percentage / 100f).coerceIn(0.05f, 1f))
                                                 .background(
                                                     Brush.horizontalGradient(
-                                                        listOf(Color(0xFF15803D), Color(0xFF22C55E))
+                                                        listOf(colors.primary, colors.secondary)
                                                     )
                                                 )
                                         )
@@ -454,9 +480,9 @@ fun AnalyticsScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(shape = CircleShape, color = PaleGreen, modifier = Modifier.size(32.dp)) {
+                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(32.dp)) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = PrimaryGreen, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 }
                             }
                             Text(
@@ -489,11 +515,21 @@ fun AnalyticsScreen(
             }
         }
     }
+
+    if (showCustomDateDialog) {
+        AnalyticsCustomDateDialog(
+            currentDays = customDays,
+            onDismiss = { showCustomDateDialog = false },
+            onSelectRange = { days ->
+                customDays = days
+                showCustomDateDialog = false
+            }
+        )
+    }
 }
 
 // ============================================================
-// 1. RECHARTS-STYLE LINE & AREA CHART: COMPLETION RATE
-// High-contrast, interactive tooltips, grid lines, smooth Bezier
+// 1. HIGH-CONTRAST LINE & AREA CHART: COMPLETION RATE
 // ============================================================
 
 @Composable
@@ -505,6 +541,11 @@ fun HighContrastCompletionRateChart(
     selectedIndex: Int,
     onSelectPoint: (Int) -> Unit
 ) {
+    val colors = AchieverTheme.colors
+    val chartColor = colors.emerald
+    val outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadiusLarge),
@@ -513,7 +554,7 @@ fun HighContrastCompletionRateChart(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            // Header with Recharts-style Legend
+            // Header with Legend
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -523,7 +564,7 @@ fun HighContrastCompletionRateChart(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.TrendingUp, contentDescription = null, tint = Color(0xFF15803D), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.TrendingUp, contentDescription = null, tint = chartColor, modifier = Modifier.size(20.dp))
                     Text(
                         text = "Completion Rate Trend",
                         style = MaterialTheme.typography.titleMedium,
@@ -538,11 +579,11 @@ fun HighContrastCompletionRateChart(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(modifier = Modifier.size(10.dp, 3.dp).background(MaterialTheme.colorScheme.primary))
+                        Box(modifier = Modifier.size(10.dp, 3.dp).background(chartColor))
                         Text("Rate %", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(modifier = Modifier.size(10.dp, 2.dp).background(MaterialTheme.colorScheme.outline))
+                        Box(modifier = Modifier.size(10.dp, 2.dp).background(outlineColor))
                         Text("Goal (80%)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -550,7 +591,7 @@ fun HighContrastCompletionRateChart(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Recharts-style Interactive Tooltip Pill (Shows details of selected point)
+            // Tooltip Pill
             val selectedDayName = labels.getOrElse(selectedIndex) { "Today" }
             val selectedRate = rates.getOrElse(selectedIndex) { 85f }.toInt()
             val selectedDone = completedCounts.getOrElse(selectedIndex) { 5 }
@@ -573,7 +614,7 @@ fun HighContrastCompletionRateChart(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(10.dp)) {}
+                        Surface(shape = CircleShape, color = chartColor, modifier = Modifier.size(10.dp)) {}
                         Text(
                             text = "$selectedDayName: $selectedDone/$selectedPlan Tasks Completed",
                             fontSize = 12.sp,
@@ -585,14 +626,14 @@ fun HighContrastCompletionRateChart(
                         text = "$selectedRate% Completion",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = chartColor
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // High-Contrast Line + Gradient Area Canvas
+            // Line + Gradient Area Canvas
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -622,7 +663,7 @@ fun HighContrastCompletionRateChart(
                     gridSteps.forEach { step ->
                         val y = canvasHeight * (1f - step)
                         drawLine(
-                            color = Color(0xFFE2E8F0),
+                            color = outlineColor,
                             start = Offset(0f, y),
                             end = Offset(canvasWidth, y),
                             strokeWidth = 1.dp.toPx(),
@@ -633,7 +674,7 @@ fun HighContrastCompletionRateChart(
                     // 80% Benchmark Reference Line
                     val benchmarkY = canvasHeight * (1f - 0.80f)
                     drawLine(
-                        color = Color(0xFFCBD5E1),
+                        color = outlineColor,
                         start = Offset(0f, benchmarkY),
                         end = Offset(canvasWidth, benchmarkY),
                         strokeWidth = 1.5.dp.toPx(),
@@ -662,14 +703,14 @@ fun HighContrastCompletionRateChart(
                         close()
                     }
 
-                    // Draw Gradient Area fill (Recharts style)
+                    // Draw Gradient Area fill
                     drawPath(
                         path = areaPath,
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF22C55E).copy(alpha = 0.35f),
-                                Color(0xFF15803D).copy(alpha = 0.15f),
-                                Color(0xFF15803D).copy(alpha = 0.01f)
+                                chartColor.copy(alpha = 0.40f),
+                                chartColor.copy(alpha = 0.15f),
+                                chartColor.copy(alpha = 0.01f)
                             ),
                             startY = 0f,
                             endY = canvasHeight
@@ -690,7 +731,7 @@ fun HighContrastCompletionRateChart(
                     // Draw High-contrast Stroke
                     drawPath(
                         path = linePath,
-                        color = Color(0xFF0F4332),
+                        color = chartColor,
                         style = Stroke(
                             width = 3.5.dp.toPx(),
                             cap = StrokeCap.Round,
@@ -701,23 +742,20 @@ fun HighContrastCompletionRateChart(
                     // 4. Draw interactive Data Point dots
                     points.forEachIndexed { idx, point ->
                         val isSelected = idx == selectedIndex
-                        // Outer pulse ring if selected
                         if (isSelected) {
                             drawCircle(
-                                color = Color(0xFF22C55E).copy(alpha = 0.35f),
+                                color = chartColor.copy(alpha = 0.35f),
                                 radius = 9.dp.toPx(),
                                 center = point
                             )
                         }
-                        // White halo
                         drawCircle(
-                            color = Color.White,
+                            color = onSurface,
                             radius = if (isSelected) 6.dp.toPx() else 4.5.dp.toPx(),
                             center = point
                         )
-                        // Inner dark marker
                         drawCircle(
-                            color = if (isSelected) Color(0xFF15803D) else Color(0xFF0F4332),
+                            color = chartColor,
                             radius = if (isSelected) 4.5.dp.toPx() else 3.dp.toPx(),
                             center = point
                         )
@@ -743,7 +781,7 @@ fun HighContrastCompletionRateChart(
                                 text = label,
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (isSelected) chartColor else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -754,8 +792,7 @@ fun HighContrastCompletionRateChart(
 }
 
 // ============================================================
-// 2. RECHARTS-STYLE BAR CHART: PROGRESS TOWARDS GOALS
-// High-contrast dual-tone progress bars, 100% target marker
+// 2. HIGH-CONTRAST BAR CHART: PROGRESS TOWARDS GOALS
 // ============================================================
 
 @Composable
@@ -765,6 +802,8 @@ fun HighContrastGoalProgressBarChart(
     selectedGoalId: String?,
     onSelectGoal: (String) -> Unit
 ) {
+    val colors = AchieverTheme.colors
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadiusLarge),
@@ -783,7 +822,7 @@ fun HighContrastGoalProgressBarChart(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Flag, contentDescription = null, tint = colors.coral, modifier = Modifier.size(20.dp))
                     Text(
                         text = "Progress Towards Goals",
                         style = MaterialTheme.typography.titleMedium,
@@ -798,7 +837,7 @@ fun HighContrastGoalProgressBarChart(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(modifier = Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary))
+                        Box(modifier = Modifier.size(8.dp).background(colors.coral))
                         Text("Current %", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -869,19 +908,19 @@ fun HighContrastGoalProgressBarChart(
                                 text = "$calculatedProgress%",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (calculatedProgress >= 100) Color(0xFF15803D) else Color(0xFF0F4332)
+                                color = colors.coral
                             )
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        // High-contrast Dual Bar (Recharts style)
+                        // High-contrast Dual Bar
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(12.dp)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFE2E8F0))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             // Filled progress bar
                             Box(
@@ -891,10 +930,7 @@ fun HighContrastGoalProgressBarChart(
                                     .clip(RoundedCornerShape(6.dp))
                                     .background(
                                         Brush.horizontalGradient(
-                                            listOf(
-                                                Color(0xFF0F4332),
-                                                Color(0xFF15803D)
-                                            )
+                                            listOf(colors.coral, colors.gold)
                                         )
                                     )
                             )
@@ -905,7 +941,7 @@ fun HighContrastGoalProgressBarChart(
                                     .align(Alignment.Center)
                                     .width(1.5.dp)
                                     .height(12.dp)
-                                    .background(Color.White.copy(alpha = 0.7f))
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                             )
                         }
 
@@ -919,13 +955,13 @@ fun HighContrastGoalProgressBarChart(
                             Text(
                                 text = "$doneCount of $totalCount actions completed",
                                 fontSize = 11.sp,
-                                color = SecondaryText
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (goal.targetDate.isNotBlank()) {
                                 Text(
                                     text = "Target: ${goal.targetDate}",
                                     fontSize = 11.sp,
-                                    color = SecondaryText
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -937,8 +973,7 @@ fun HighContrastGoalProgressBarChart(
 }
 
 // ============================================================
-// 3. RECHARTS-STYLE DUAL BAR CHART: HABIT STREAKS
-// High-contrast comparative bars: Current Streak vs Best Streak
+// 3. HIGH-CONTRAST DUAL BAR CHART: HABIT STREAKS
 // ============================================================
 
 @Composable
@@ -947,6 +982,8 @@ fun HighContrastHabitStreakChart(
     selectedHabitId: String?,
     onSelectHabit: (String) -> Unit
 ) {
+    val colors = AchieverTheme.colors
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(RadiusLarge),
@@ -964,7 +1001,7 @@ fun HighContrastHabitStreakChart(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.LocalFireDepartment, contentDescription = null, tint = colors.peach, modifier = Modifier.size(20.dp))
                     Text(
                         text = "Habit Streaks & Consistency",
                         style = MaterialTheme.typography.titleMedium,
@@ -979,11 +1016,11 @@ fun HighContrastHabitStreakChart(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(modifier = Modifier.size(8.dp).background(Color(0xFF15803D)))
+                        Box(modifier = Modifier.size(8.dp).background(colors.emerald))
                         Text("Current", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(modifier = Modifier.size(8.dp).background(Color(0xFFD97706)))
+                        Box(modifier = Modifier.size(8.dp).background(colors.gold))
                         Text("Best", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -1033,53 +1070,53 @@ fun HighContrastHabitStreakChart(
                                 text = "🔥 ${habit.currentStreak}d",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF15803D)
+                                color = colors.emerald
                             )
                             Text(
                                 text = "🏆 ${habit.bestStreak}d best",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFB45309)
+                                color = colors.gold
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    // Grouped Horizontal Bars (Current Streak vs Best Streak)
+                    // Grouped Horizontal Bars
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        // Current Streak Bar (Forest Green)
+                        // Current Streak Bar
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("NOW", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFF15803D), modifier = Modifier.width(30.dp))
+                            Text("NOW", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = colors.emerald, modifier = Modifier.width(30.dp))
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(8.dp),
                                 shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFFE2E8F0)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth(fraction = (habit.currentStreak.toFloat() / maxStreakScale).coerceIn(0.04f, 1f))
-                                        .background(Color(0xFF15803D))
+                                        .background(colors.emerald)
                                 )
                             }
                         }
 
-                        // Best Streak Bar (Amber Gold)
+                        // Best Streak Bar
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("BEST", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB45309), modifier = Modifier.width(30.dp))
+                            Text("BEST", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = colors.gold, modifier = Modifier.width(30.dp))
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(8.dp),
                                 shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFFE2E8F0)
+                                color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth(fraction = (habit.bestStreak.toFloat() / maxStreakScale).coerceIn(0.04f, 1f))
-                                        .background(Color(0xFFD97706))
+                                        .background(colors.gold)
                                 )
                             }
                         }
@@ -1149,4 +1186,76 @@ private fun HighContrastKpiCard(
             )
         }
     }
+}
+
+@Composable
+fun AnalyticsCustomDateDialog(
+    currentDays: Int,
+    onDismiss: () -> Unit,
+    onSelectRange: (Int) -> Unit
+) {
+    var customDaysInput by remember { mutableStateOf(currentDays.toString()) }
+    val presetRanges = listOf(14 to "14 Days (2 Weeks)", 60 to "60 Days (2 Months)", 90 to "90 Days (Quarter)", 180 to "180 Days (Half Year)")
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(RadiusLarge),
+        title = {
+            Text("Custom Analytics Range", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Select a preset timeframe or enter custom days to analyze:",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    presetRanges.forEach { (days, label) ->
+                        Surface(
+                            shape = RoundedCornerShape(RadiusMedium),
+                            color = if (customDaysInput == days.toString()) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, if (customDaysInput == days.toString()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { customDaysInput = days.toString() }
+                        ) {
+                            Text(
+                                text = label,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (customDaysInput == days.toString()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+
+                androidx.compose.material3.OutlinedTextField(
+                    value = customDaysInput,
+                    onValueChange = { customDaysInput = it },
+                    label = { Text("Exact Days") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val days = customDaysInput.toIntOrNull() ?: 14
+                    onSelectRange(days.coerceIn(1, 365))
+                }
+            ) {
+                Text("Apply Range")
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

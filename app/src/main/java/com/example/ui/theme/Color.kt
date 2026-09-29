@@ -30,8 +30,8 @@ val FoundationDarkSecondarySurface = Color(0xFF1E293B)
 val FoundationDarkElevatedSurface = Color(0xFF243248)
 val FoundationDarkBorder = Color(0xFF334155)
 val FoundationDarkTextPrimary = Color(0xFFF8FAFC)
-val FoundationDarkTextSecondary = Color(0xFF94A3B8)
-val FoundationDarkTextMuted = Color(0xFF64748B)
+val FoundationDarkTextSecondary = Color(0xFFCBD5E1) // Highly legible 85% contrast slate
+val FoundationDarkTextMuted = Color(0xFF94A3B8)
 
 // ------------------------------------------------------------
 // 20% MAIN COLOR IDENTITY (Electric Neo-Indigo, Oceanic Cyan, Radiant Iris)
@@ -40,6 +40,7 @@ val FoundationDarkTextMuted = Color(0xFF64748B)
 // ELECTRIC NEO-INDIGO (Primary Brand, Tasks, Action, Focus)
 val IndigoPrimary = Color(0xFF4F46E5)
 val IndigoLight = Color(0xFF6366F1)
+val IndigoBright = Color(0xFF818CF8)
 val IndigoSoft = Color(0xFFEEF2FF)
 val IndigoDarkContainer = Color(0xFF1E1B4B)
 val IndigoOnDarkContainer = Color(0xFFE0E7FF)
@@ -48,7 +49,7 @@ val IndigoOnDarkContainer = Color(0xFFE0E7FF)
 val CyanPrimary = Color(0xFF0EA5E9)
 val CyanLight = Color(0xFF38BDF8)
 val CyanSoft = Color(0xFFE0F2FE)
-val CyanDarkContainer = Color(0xFF0C4A6E)
+val CyanDarkContainer = Color(0xFF083344)
 val CyanOnDarkContainer = Color(0xFFE0F2FE)
 
 // RADIANT IRIS & LAVENDER (Skills, AI Coach, Deep Insights)
@@ -129,7 +130,7 @@ val GradientEmerald = Brush.horizontalGradient(listOf(EmeraldPrimary, EmeraldLig
 val GradientModernDarkCard = Brush.verticalGradient(listOf(FoundationDarkSecondarySurface, FoundationDarkSurface))
 
 // ------------------------------------------------------------
-// COMPATIBILITY CONSTANTS
+// COMPATIBILITY CONSTANTS (Dynamic fallbacks)
 // ------------------------------------------------------------
 val PrimaryGreen = IndigoPrimary
 val DarkGreen = Color(0xFF3730A3)
